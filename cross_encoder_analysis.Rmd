@@ -1,0 +1,106 @@
+---
+title: "Cross Encoder Model Analysis"
+author: "Isabella Kainz"
+date: "25.07.2025"
+---
+
+# librarys laden
+```{r, load data}
+library(dplyr)
+library(forcats)    
+library(ggplot2)
+```
+
+# Daten laden
+```{r, load data}
+# Antwortdaten aller Skalen
+scales <- read.csv("scales_data_extended.csv")
+
+# CrossEncoder-Ähnlichkeiten
+cross_sim <- read.csv("cross_encoder_similarities.csv")
+
+# Item-Metadaten
+scales_info <- read.csv("scales.csv") |> select(itemID, scaleID, type, item_de)
+```
+
+# Korrelationen zwischen NEO und PID Items
+```{r, corr}
+itemNEO <- colnames(scales)[grepl("NEOFFI", colnames(scales))]
+itemPID <- colnames(scales)[grepl("PID5BF", colnames(scales))]
+
+# Antwortkorrelationen
+cormx <- cor(as.matrix(scales |> select(all_of(itemNEO))),
+             as.matrix(scales |> select(all_of(itemPID))))
+corrs <- as.vector(cormx)
+
+# Item-Paar-Kombinationen
+item_pairs <- expand.grid(itemNEO = itemNEO, itemPID = itemPID)
+
+# Join zur ID-Zuordnung
+cross_sim_filtered <- cross_sim |>
+  left_join(scales_info |> select(itemID, item_de), by = c("item_1" = "item_de")) |> 
+  rename(itemNEO = itemID) |>
+  left_join(scales_info |> select(itemID, item_de), by = c("item_2" = "item_de")) |> 
+  rename(itemPID = itemID)
+
+# überschneidungen der Item-Paare entfernen
+cross_sim_filtered <- cross_sim_filtered |>
+  inner_join(item_pairs, by = c("itemNEO", "itemPID")) 
+```
+```{r, check rows}
+nrow(cross_sim_filtered) == 2160
+```
+
+# Join CrossEncoder-Ähnlichkeiten mit den Item-Metadaten
+
+```{r, structure}
+# Basisstruktur
+cordata_cross <- data.frame(
+  corrs = abs(corrs),
+  dist = 1 - cross_sim_filtered$similarity_crossencoder,
+  itemNEO = cross_sim_filtered$itemNEO,
+  itemPID = cross_sim_filtered$itemPID
+)
+```
+
+```{r, neo}
+# NEO-Facetten zuordnen
+cordata_cross <- cordata_cross |>
+  left_join(scales_info |> filter(scaleID == "NEO") |> select(itemID, type), by = c("itemNEO" = "itemID")) |>
+  rename(typeNEO = type)
+```
+
+```{r, pid}
+# PID-Facetten zuordnen
+cordata_cross <- cordata_cross |>
+  left_join(scales_info |> filter(scaleID == "PID") |> select(itemID, type), by = c("itemPID" = "itemID")) |>
+  rename(typePID = type)
+```
+```{r, load data}
+traits <- as.integer(as.factor(cordata_cross$typePID))
+traits <- traits * -20 + as.integer(as.factor(cordata_cross$typePID))
+cordata_cross$traitPID <- fct_reorder(cordata_cross$typePID, traits)
+```
+
+```{r, load data}
+ggplot(
+  cordata_cross |> group_by(typeNEO, traitPID) |> summarize(corr = mean(corrs), dist = mean(dist)),
+  aes(x = dist, y = abs(corr))
+) +
+  geom_point(aes(color = typeNEO, shape = traitPID), size = 4, alpha = 0.8) +
+  geom_smooth(method = "glm", method.args = list(family = "quasibinomial"), color = "darkgrey") +
+  scale_color_viridis_d() +
+  labs(x = "Semantische Distanz (1 - Similarity)", y = "Antwort-Korrelation (absolut)",
+       color = "NEO-Trait", shape = "PID-Facette") +
+  theme_classic()
+```
+
+```{r, check glm}
+summary(glm(abs(corr) ~ scale(dist),
+            data = cordata_cross |> group_by(typeNEO, traitPID) |>
+              summarize(corr = mean(corrs), dist = mean(dist)),
+            family = quasibinomial))
+```
+
+
+
