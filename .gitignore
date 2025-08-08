@@ -1,6 +1,8 @@
 # Environments
 .thesis
 thesis/
+.venv
+venv/
 
 # Python cache files
 __pypackages__/
