@@ -14,7 +14,7 @@ Dieses Projekt vergleicht verschiedene Cross-Encoder-Modelle zur Bewertung seman
   - `stsb-distilroberta-base`
   - `stsb-TinyBERT-L4`
 
-## 🔍 Verwendete Modelle
+## Verwendete Modelle
 
 Die Evaluation umfasst folgende vortrainierte Cross-Encoder:
 - **stsb-roberta-large**
@@ -24,7 +24,7 @@ Die Evaluation umfasst folgende vortrainierte Cross-Encoder:
 
 Diese Modelle stammen aus dem [Sentence-Transformers](https://www.sbert.net/) Framework und wurden auf dem STS-Benchmark trainiert.
 
-## ⚙️ Voraussetzungen
+## Voraussetzungen
 
 - **Python 3.9+**
 - **R** (für RMarkdown-Analysen)
