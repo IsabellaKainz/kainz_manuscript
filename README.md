@@ -1,13 +1,31 @@
-# AI-driven assessment of semantic similarity between scale items
+# Cross-Encoder Comparison
 
-Using a dataset of responses to scale items, different AI-driven strategies are evaluated to estimate the extent to which response of participants may be predicted from the seimantic similarity of the items comprised in the scales. Success is evaluated by assessing the association between the semantic similarity with the correlation of answers from the same items in participants. The semantic representations of scale items are obtained from large language models.
+Dieses Projekt vergleicht verschiedene Cross-Encoder-Modelle zur Bewertung semantischer Ähnlichkeiten in Textdaten. Ziel ist es, anhand von Skalen- und Item-Daten die Vorhersagegüte verschiedener Modellarchitekturen zu analysieren.
 
-# Files
+## Projektstruktur
 
-The following files are for the supplementary results/submission only
+- **`cross_encoder.ipynb`** – Jupyter-Notebook mit der Implementierung der Modelle.
+- **`cross_encoder_comparison.Rmd`** – RMarkdown-Dokument für Analysen und Visualisierungen.
+- **`scales_data.csv`** – Rohdaten der Skalen, auf denen die Modelle evaluiert werden.
+- **`scales_items.csv`** – Metadaten zu den einzelnen Items der Skalen.
+- **`cross-encoder_stsb-*.csv`** – Ergebnisdateien der Modellvorhersagen für unterschiedliche Cross-Encoder-Architekturen:
+  - `stsb-roberta-large`
+  - `stsb-roberta-base`
+  - `stsb-distilroberta-base`
+  - `stsb-TinyBERT-L4`
 
-AnalysisMain.Rmd
-AnalysisComparison.Rmd
-SupplementaryResults_A.Rmd
-SupplementaryResults_B.Rmd
-SupplementaryResults_C.Rmd
+## 🔍 Verwendete Modelle
+
+Die Evaluation umfasst folgende vortrainierte Cross-Encoder:
+- **stsb-roberta-large**
+- **stsb-roberta-base**
+- **stsb-distilroberta-base**
+- **stsb-TinyBERT-L4**
+
+Diese Modelle stammen aus dem [Sentence-Transformers](https://www.sbert.net/) Framework und wurden auf dem STS-Benchmark trainiert.
+
+## ⚙️ Voraussetzungen
+
+- **Python 3.9+**
+- **R** (für RMarkdown-Analysen)
+
