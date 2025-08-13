@@ -4,459 +4,874 @@ author: "Isabella Kainz"
 date: "25.07.2025"
 ---
 
-# setup
-```{r, setup, include=FALSE}
-library(dplyr)
-library(forcats)    
+
+
+# STS Modelle
+## stsb-TinyBERT-L4
+```{r, stsb-TinyBERT-L4, echo=TRUE, include=TRUE }
+# ============================================
+# Pakete
+# ============================================
 library(ggplot2)
-```
+library(dplyr)
+library(tidyr)
+library(viridis)
+library(readr)
 
-# Funktionen
-```{r, load data, echo=FALSE}
-# plot function
-# X-Achse: Kosinus-Distanz
-# Y-Achse: Korrelation (Skalenwerte)
-# Color: NEO-Skala
-# Shape: PID-Trait
-plotfunc <- function(data) {
-  p <- ggplot(
-    data |> group_by(typeNEO, traitPID) |> 
-      summarize(corr = mean(corrs), dist = mean(cosdist), .groups = "drop"),
-    aes(y = abs(corr), x = dist)) + 
+# ============================================
+# Plot- und Testfunktionen
+# ============================================
+plotfunc <- function(data, eps = 1e-6) {
+  df <- data |>
+    dplyr::group_by(typeNEO, traitPID) |>
+    dplyr::summarize(
+      corr = mean(corrs, na.rm = TRUE),
+      dist = mean(dist01, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      corr_abs = pmin(pmax(abs(corr), eps), 1 - eps) # squeeze nach (0,1)
+    )
+
+  ggplot(df, aes(y = corr_abs, x = dist)) +
     geom_point(aes(color = typeNEO, shape = traitPID), alpha = 0.8, size = 4) +
-    geom_smooth(method = "glm", method.args = c("family"="quasibinomial"), 
-      alpha = 0.2, color = "darkgrey") + 
-    scale_color_viridis_d() + 
-    labs(color = "NEO scale", shape = "PID trait") + 
-    xlab("semantic distance") + ylab("avg correlation") + theme_classic()
-  p
+    geom_smooth(
+      method = "glm",
+      method.args = list(family = "quasibinomial"),
+      alpha = 0.2,
+      color = "darkgrey"
+    ) +
+    scale_color_viridis_d() +
+    labs(color = "NEO scale", shape = "PID trait") +
+    xlab("semantic distance (1 − scaled model score)") +
+    ylab("avg |correlation|") +
+    theme_classic()
 }
 
-# model and inference. Cosine distance standardized
-# logistic regression model
-testfunc <- function(data) {
-  summary(glm(abs(corr) ~ scale(dist), 
-    data = data |> group_by(typeNEO, traitPID) |> summarize(corr = mean(corrs), dist = mean(cosdist)),             family = quasibinomial))
-}
-```
+# logistisches Regressionsmodell auf standardisierte Distanz
+testfunc <- function(data, eps = 1e-6) {
+  df <- data |>
+    dplyr::group_by(typeNEO, traitPID) |>
+    dplyr::summarize(
+      corr = mean(corrs, na.rm = TRUE),
+      dist = mean(dist01, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      corr_abs = pmin(pmax(abs(corr), eps), 1 - eps),
+      dist_z   = as.numeric(scale(dist))
+    )
 
-# Modell 1: stsb-TinyBERT-L4
-```{r, load data, echo=TRUE}
-crossenc <- read.csv("cross_encoder_similarities/cross-encoder_stsb-TinyBERT-L4.csv")
-meta <- read.csv("scales_items.csv")
+  summary(glm(corr_abs ~ dist_z, data = df, family = quasibinomial()))
+}
+
+# ============================================
+# Daten laden
+# ============================================
+
+crossenc    <- read.csv("cross_encoder_similarities/cross-encoder_stsb-TinyBERT-L4.csv")
+meta        <- read.csv("scales_items.csv")
 scales_data <- read.csv("scales_data.csv")
-```
 
-## Kosinus-Distanz berechnen
-```{r, cosine distance, echo=TRUE}
-crossenc$cosdist <- 1 - crossenc$similarity_crossencoder
-```
+# ============================================
+# Hilfsfunktionen
+# ============================================
+# Modellscore skalieren und Distanz berechnen
+scale_scores <- function(df, model_id) {
+  if (grepl("(?i)mmarco|msmarco|electra|en-de", model_id)) {
+    sigmoid <- function(x) 1 / (1 + exp(-x))
+    df$sim01 <- sigmoid(df$similarity_crossencoder)
+  } else {
+    rng <- range(df$similarity_crossencoder, na.rm = TRUE)
+    if (diff(rng) > 0) {
+      df$sim01 <- (df$similarity_crossencoder - rng[1]) / diff(rng)
+    } else {
+      df$sim01 <- 0
+    }
+  }
+  df$dist01 <- 1 - df$sim01
+  df
+}
 
-## Struktur der Daten
-```{r, structure, echo=TRUE}
-# Alle NEO/PID-IDs aus CrossEncoder
+# numerische Umwandlung
+numify_col <- function(x) {
+  if (is.numeric(x)) return(x)
+  as.numeric(as.character(x))
+}
+
+# ============================================
+# Scores skalieren (Min–Max)
+# ============================================
+crossenc <- scale_scores(crossenc, model_id = "stsb-TinyBERT-L4")
+
+# ============================================
+# IDs und Metadaten aufbereiten
+# ============================================
 pid_ids <- intersect(unique(crossenc$itemPID), names(scales_data))
 neo_ids <- intersect(unique(crossenc$itemNEO), names(scales_data))
 
-# Meta-Infos holen & anpassen
 NEO <- meta[meta$itemID %in% neo_ids & meta$scaleID == "NEO", c("itemID", "type")]
 NEO <- NEO[match(neo_ids, NEO$itemID), ]
 
 PID <- meta[meta$itemID %in% pid_ids & meta$scaleID == "PID", c("itemID", "type")]
 PID <- PID[match(pid_ids, PID$itemID), ]
-```
 
-## Korrelationen berechnen und Traits definieren
-```{r, structure}
-# Korrelationen (60 NEO × 36 PID)
-cormx <- cor(
-  as.matrix(scales_data[, neo_columns]),
-  as.matrix(scales_data[, pid_columns])
-)
+# Spaltenlisten
+neo_columns <- neo_ids
+pid_columns <- pid_ids
 
-# Distanzmatrix (60 x 36)
-cdist <- matrix(nrow = length(neo_ids), ncol = length(pid_ids))
-for (i in seq_along(neo_ids)) {
-  for (j in seq_along(pid_ids)) {
-    match_row <- which(crossenc$itemNEO == neo_ids[i] & crossenc$itemPID == pid_ids[j])
-    if (length(match_row) == 1) {
-      cdist[i, j] <- crossenc$cosdist[match_row]
-    } else {
-      cdist[i, j] <- NA
-    }
-  }
-}
+# Sicherheitschecks
+stopifnot(all(neo_columns %in% names(scales_data)))
+stopifnot(all(pid_columns %in% names(scales_data)))
 
-# Trait-Mapping
+# ============================================
+# Numerische Matrizen bilden
+# ============================================
+neo_mat <- as.matrix(as.data.frame(lapply(scales_data[, neo_columns, drop = FALSE], numify_col)))
+pid_mat <- as.matrix(as.data.frame(lapply(scales_data[, pid_columns, drop = FALSE], numify_col)))
+
+# ============================================
+# Korrelationsmatrix berechnen (60 x 36)
+# ============================================
+cormx <- cor(neo_mat, pid_mat, use = "pairwise.complete.obs")
+
+# Form prüfen
+stopifnot(nrow(cormx) == length(neo_ids), ncol(cormx) == length(pid_ids))
+
+# ============================================
+# Distanzmatrix (60 x 36) aus Cross-Encoder-Output
+# ============================================
+cdist_wide <- crossenc |>
+  dplyr::select(itemNEO, itemPID, dist01) |>
+  tidyr::pivot_wider(names_from = itemPID, values_from = dist01)
+
+# Zeilen/Spalten explizit in gewünschter Reihenfolge
+cdist_wide <- cdist_wide[match(neo_ids, cdist_wide$itemNEO), c("itemNEO", pid_ids)]
+cdist <- as.matrix(cdist_wide[, -1, drop = FALSE]) # drop=FALSE für Matrix-Sicherheit
+
+# Form prüfen
+stopifnot(nrow(cdist) == length(neo_ids), ncol(cdist) == length(pid_ids))
+
+# ============================================
+# Trait-Mapping (PID → Domänen)
+# ============================================
 traits <- c(
-  "emotional lability" = "NegativeAffect",
-  "anxiousness" = "NegativeAffect",
-  "anxiety" = "NegativeAffect",
-  "separation insecurity" = "NegativeAffect",
-  "withdrawal" = "Detachment",
-  "intimacy avoidance" = "Detachment",
-  "intimicy avoidance" = "Detachment",
-  "anhedonia" = "Detachment",
-  "manipulativeness" = "Antagonism",
-  "deceitfulness" = "Antagonism",
-  "grandiosity" = "Antagonism",
-  "irresponsibility" = "Disinhibition",
-  "impulsivity" = "Disinhibition",
-  "distractibility" = "Disinhibition",
-  "eccentricity" = "Psychoticism",
-  "eccentrictiy" = "Psychoticism",
+  "emotional lability"       = "NegativeAffect",
+  "anxiousness"              = "NegativeAffect",
+  "anxiety"                  = "NegativeAffect",
+  "separation insecurity"    = "NegativeAffect",
+  "withdrawal"               = "Detachment",
+  "intimacy avoidance"       = "Detachment",
+  "intimicy avoidance"       = "Detachment",
+  "anhedonia"                = "Detachment",
+  "manipulativeness"         = "Antagonism",
+  "deceitfulness"            = "Antagonism",
+  "grandiosity"              = "Antagonism",
+  "irresponsibility"         = "Disinhibition",
+  "impulsivity"              = "Disinhibition",
+  "distractibility"          = "Disinhibition",
+  "eccentricity"             = "Psychoticism",
+  "eccentrictiy"             = "Psychoticism",
   "perceptual dysregulation" = "Psychoticism",
-  "perceptual dysreg" = "Psychoticism",
-  "unusual beliefs" = "Psychoticism",
-  "perfectionism" = "Anankastia",
-  "rigid perfectionism" = "Anankastia",
-  "rigidity" = "Anankastia",
-  "orderliness" = "Anankastia"
+  "perceptual dysreg"        = "Psychoticism",
+  "unusual beliefs"          = "Psychoticism",
+  "perfectionism"            = "Anankastia",
+  "rigid perfectionism"      = "Anankastia",
+  "rigidity"                 = "Anankastia",
+  "orderliness"              = "Anankastia"
 )
 
-```
-
-## Cordata erstellen
-```{r, create cordata}
-# (60 x 36 = 2160 Zeilen)
+# ============================================
+# Dataframe (60*36 Zeilen)
+# ============================================
 cordata <- data.frame(
-  corrs = as.vector(cormx),
-  cosdist = as.vector(cdist),
-  typeNEO = NEO$type,
-  typePID = rep(PID$type, each = length(neo_ids)),
-  itemNEO = NEO$itemID,
-  itemPID = rep(PID$itemID, each = length(neo_ids))
+  corrs   = as.vector(cormx),
+  dist01  = as.vector(cdist),
+  typeNEO = rep(NEO$type, times = length(pid_ids)),
+  typePID = rep(PID$type, each  = length(neo_ids)),
+  itemNEO = rep(NEO$itemID, times = length(pid_ids)),
+  itemPID = rep(PID$itemID, each  = length(neo_ids))
 )
+
+# Trait-Domäne anhängen
 cordata$traitPID <- traits[cordata$typePID]
 
-# Kontrolle
+# Sicherheitschecks
 stopifnot(nrow(cordata) == length(as.vector(cormx)))
 stopifnot(nrow(cordata) == length(as.vector(cdist)))
 
-print("Cordata erfolgreich erstellt!")
+# Warnung, falls es nicht gemappte PID-Traits gibt
+if (any(is.na(cordata$traitPID))) {
+  warning("Nicht gemappte PID-Traits: ",
+          paste(sort(unique(cordata$typePID[is.na(cordata$traitPID)])), collapse = ", "))
+}
+
+message("Cordata erfolgreich erstellt!")
+
+# ============================================
+# Modellzusammenfassung + Plot
+# ============================================
+print(testfunc(cordata))
+p <- plotfunc(cordata)
+print(p)
 ```
 
-## Ergebnisse stsb-TinyBERT-L4
-```{r, results, echo=TRUE}
-testfunc(cordata)
-```
+Je weiter zwei Items in ihrer Bedeutung voneinander entfernt sind (höhere Distanz), 
+desto geringer ist im Schnitt ihre Korrelation in den Daten. (β = –0.3383, p = 0.0388*)
 
-```{r, plot}
-plotfunc(cordata)
-```
 
-# Modell 2: stsb-distilroberta-base
+## stsb-distilroberta-base
+```{r, stsb-distilroberta-base, echo=TRUE, include=TRUE }
+# ============================================
+# Pakete
+# ============================================
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(viridis)
+library(readr)
 
-```{r, load data, echo=TRUE}
-crossenc <- read.csv("cross_encoder_similarities/cross-encoder_stsb-distilroberta-base.csv")
-meta <- read.csv("scales_items.csv")
+# ============================================
+# Plot- und Testfunktionen
+# ============================================
+plotfunc <- function(data, eps = 1e-6) {
+  df <- data |>
+    dplyr::group_by(typeNEO, traitPID) |>
+    dplyr::summarize(
+      corr = mean(corrs, na.rm = TRUE),
+      dist = mean(dist01, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      corr_abs = pmin(pmax(abs(corr), eps), 1 - eps) # squeeze nach (0,1)
+    )
+
+  ggplot(df, aes(y = corr_abs, x = dist)) +
+    geom_point(aes(color = typeNEO, shape = traitPID), alpha = 0.8, size = 4) +
+    geom_smooth(
+      method = "glm",
+      method.args = list(family = "quasibinomial"),
+      alpha = 0.2,
+      color = "darkgrey"
+    ) +
+    scale_color_viridis_d() +
+    labs(color = "NEO scale", shape = "PID trait") +
+    xlab("semantic distance (1 − scaled model score)") +
+    ylab("avg |correlation|") +
+    theme_classic()
+}
+
+# logistisches Regressionsmodell auf standardisierte Distanz
+testfunc <- function(data, eps = 1e-6) {
+  df <- data |>
+    dplyr::group_by(typeNEO, traitPID) |>
+    dplyr::summarize(
+      corr = mean(corrs, na.rm = TRUE),
+      dist = mean(dist01, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      corr_abs = pmin(pmax(abs(corr), eps), 1 - eps),
+      dist_z   = as.numeric(scale(dist))
+    )
+
+  summary(glm(corr_abs ~ dist_z, data = df, family = quasibinomial()))
+}
+
+# ============================================
+# Daten laden
+# ============================================
+
+crossenc    <- read.csv("cross_encoder_similarities/cross-encoder_stsb-distilroberta-base.csv")
+meta        <- read.csv("scales_items.csv")
 scales_data <- read.csv("scales_data.csv")
-```
 
-## Kosinus-Distanz berechnen
-```{r, cosine distance, echo=FALSE}
-crossenc$cosdist <- 1 - crossenc$similarity_crossencoder
-```
+# ============================================
+# Hilfsfunktionen
+# ============================================
+# Modellscore skalieren und Distanz berechnen
+scale_scores <- function(df, model_id) {
+  if (grepl("(?i)mmarco|msmarco|electra|en-de", model_id)) {
+    sigmoid <- function(x) 1 / (1 + exp(-x))
+    df$sim01 <- sigmoid(df$similarity_crossencoder)
+  } else {
+    rng <- range(df$similarity_crossencoder, na.rm = TRUE)
+    if (diff(rng) > 0) {
+      df$sim01 <- (df$similarity_crossencoder - rng[1]) / diff(rng)
+    } else {
+      df$sim01 <- 0
+    }
+  }
+  df$dist01 <- 1 - df$sim01
+  df
+}
 
-## Struktur der Daten
-```{r, structure, echo=FALSE}
-# Alle NEO/PID-IDs aus CrossEncoder
+# numerische Umwandlung
+numify_col <- function(x) {
+  if (is.numeric(x)) return(x)
+  as.numeric(as.character(x))
+}
+
+# ============================================
+# Scores skalieren (Min–Max)
+# ============================================
+crossenc <- scale_scores(crossenc, model_id = "stsb-distilroberta-base")
+
+# ============================================
+# IDs und Metadaten aufbereiten
+# ============================================
 pid_ids <- intersect(unique(crossenc$itemPID), names(scales_data))
 neo_ids <- intersect(unique(crossenc$itemNEO), names(scales_data))
 
-# Meta-Infos holen & anpassen
 NEO <- meta[meta$itemID %in% neo_ids & meta$scaleID == "NEO", c("itemID", "type")]
 NEO <- NEO[match(neo_ids, NEO$itemID), ]
 
 PID <- meta[meta$itemID %in% pid_ids & meta$scaleID == "PID", c("itemID", "type")]
 PID <- PID[match(pid_ids, PID$itemID), ]
-```
 
-## Korrelationen berechnen und Traits definieren
-```{r, structure, include=FALSE}
-# Korrelationen (60 NEO × 36 PID)
-cormx <- cor(
-  as.matrix(scales_data[, neo_columns]),
-  as.matrix(scales_data[, pid_columns])
-)
+# Spaltenlisten
+neo_columns <- neo_ids
+pid_columns <- pid_ids
 
-# Distanzmatrix (60 x 36)
-cdist <- matrix(nrow = length(neo_ids), ncol = length(pid_ids))
-for (i in seq_along(neo_ids)) {
-  for (j in seq_along(pid_ids)) {
-    match_row <- which(crossenc$itemNEO == neo_ids[i] & crossenc$itemPID == pid_ids[j])
-    if (length(match_row) == 1) {
-      cdist[i, j] <- crossenc$cosdist[match_row]
-    } else {
-      cdist[i, j] <- NA
-    }
-  }
-}
+# Sicherheitschecks
+stopifnot(all(neo_columns %in% names(scales_data)))
+stopifnot(all(pid_columns %in% names(scales_data)))
 
-# Trait-Mapping
+# ============================================
+# Numerische Matrizen bilden
+# ============================================
+neo_mat <- as.matrix(as.data.frame(lapply(scales_data[, neo_columns, drop = FALSE], numify_col)))
+pid_mat <- as.matrix(as.data.frame(lapply(scales_data[, pid_columns, drop = FALSE], numify_col)))
+
+# ============================================
+# Korrelationsmatrix berechnen (60 x 36)
+# ============================================
+cormx <- cor(neo_mat, pid_mat, use = "pairwise.complete.obs")
+
+# Form prüfen
+stopifnot(nrow(cormx) == length(neo_ids), ncol(cormx) == length(pid_ids))
+
+# ============================================
+# Distanzmatrix (60 x 36) aus Cross-Encoder-Output
+# ============================================
+cdist_wide <- crossenc |>
+  dplyr::select(itemNEO, itemPID, dist01) |>
+  tidyr::pivot_wider(names_from = itemPID, values_from = dist01)
+
+# Zeilen/Spalten explizit in gewünschter Reihenfolge
+cdist_wide <- cdist_wide[match(neo_ids, cdist_wide$itemNEO), c("itemNEO", pid_ids)]
+cdist <- as.matrix(cdist_wide[, -1, drop = FALSE]) # drop=FALSE für Matrix-Sicherheit
+
+# Form prüfen
+stopifnot(nrow(cdist) == length(neo_ids), ncol(cdist) == length(pid_ids))
+
+# ============================================
+# Trait-Mapping (PID → Domänen)
+# ============================================
 traits <- c(
-  "emotional lability" = "NegativeAffect",
-  "anxiousness" = "NegativeAffect",
-  "anxiety" = "NegativeAffect",
-  "separation insecurity" = "NegativeAffect",
-  "withdrawal" = "Detachment",
-  "intimacy avoidance" = "Detachment",
-  "intimicy avoidance" = "Detachment",
-  "anhedonia" = "Detachment",
-  "manipulativeness" = "Antagonism",
-  "deceitfulness" = "Antagonism",
-  "grandiosity" = "Antagonism",
-  "irresponsibility" = "Disinhibition",
-  "impulsivity" = "Disinhibition",
-  "distractibility" = "Disinhibition",
-  "eccentricity" = "Psychoticism",
-  "eccentrictiy" = "Psychoticism",
+  "emotional lability"       = "NegativeAffect",
+  "anxiousness"              = "NegativeAffect",
+  "anxiety"                  = "NegativeAffect",
+  "separation insecurity"    = "NegativeAffect",
+  "withdrawal"               = "Detachment",
+  "intimacy avoidance"       = "Detachment",
+  "intimicy avoidance"       = "Detachment",
+  "anhedonia"                = "Detachment",
+  "manipulativeness"         = "Antagonism",
+  "deceitfulness"            = "Antagonism",
+  "grandiosity"              = "Antagonism",
+  "irresponsibility"         = "Disinhibition",
+  "impulsivity"              = "Disinhibition",
+  "distractibility"          = "Disinhibition",
+  "eccentricity"             = "Psychoticism",
+  "eccentrictiy"             = "Psychoticism",
   "perceptual dysregulation" = "Psychoticism",
-  "perceptual dysreg" = "Psychoticism",
-  "unusual beliefs" = "Psychoticism",
-  "perfectionism" = "Anankastia",
-  "rigid perfectionism" = "Anankastia",
-  "rigidity" = "Anankastia",
-  "orderliness" = "Anankastia"
+  "perceptual dysreg"        = "Psychoticism",
+  "unusual beliefs"          = "Psychoticism",
+  "perfectionism"            = "Anankastia",
+  "rigid perfectionism"      = "Anankastia",
+  "rigidity"                 = "Anankastia",
+  "orderliness"              = "Anankastia"
 )
 
-```
-
-## Cordata erstellen
-```{r, create cordata, include=FALSE}
-# (60 x 36 = 2160 Zeilen)
+# ============================================
+# Dataframe (60*36 Zeilen)
+# ============================================
 cordata <- data.frame(
-  corrs = as.vector(cormx),
-  cosdist = as.vector(cdist),
-  typeNEO = NEO$type,
-  typePID = rep(PID$type, each = length(neo_ids)),
-  itemNEO = NEO$itemID,
-  itemPID = rep(PID$itemID, each = length(neo_ids))
+  corrs   = as.vector(cormx),
+  dist01  = as.vector(cdist),
+  typeNEO = rep(NEO$type, times = length(pid_ids)),
+  typePID = rep(PID$type, each  = length(neo_ids)),
+  itemNEO = rep(NEO$itemID, times = length(pid_ids)),
+  itemPID = rep(PID$itemID, each  = length(neo_ids))
 )
+
+# Trait-Domäne anhängen
 cordata$traitPID <- traits[cordata$typePID]
 
-# Kontrolle
+# Sicherheitschecks
 stopifnot(nrow(cordata) == length(as.vector(cormx)))
 stopifnot(nrow(cordata) == length(as.vector(cdist)))
 
-print("Cordata erfolgreich erstellt!")
+# Warnung, falls es nicht gemappte PID-Traits gibt
+if (any(is.na(cordata$traitPID))) {
+  warning("Nicht gemappte PID-Traits: ",
+          paste(sort(unique(cordata$typePID[is.na(cordata$traitPID)])), collapse = ", "))
+}
+
+message("Cordata erfolgreich erstellt!")
+
+# ============================================
+# Modellzusammenfassung + Plot
+# ============================================
+print(testfunc(cordata))
+p <- plotfunc(cordata)
+print(p)
 ```
 
-## Ergebnisse stsb-distilroberta-base
-```{r, results, echo=TRUE}
-testfunc(cordata)
-```
+Auch hier zeigt sich die Tendenz: Je weiter zwei Items in ihrer Bedeutung voneinander entfernt sind (höhere Distanz), 
+desto geringer ist im Schnitt ihre Korrelation in den Daten. Jedoch ist dieses Modell nicht signifikant(β = –0.2477, p = 0.147)
 
-```{r, plot}
-plotfunc(cordata)
-```
+## stsb-roberta-base
+```{r, stsb-roberta-base, echo=TRUE, include=TRUE }
+# ============================================
+# Pakete
+# ============================================
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(viridis)
+library(readr)
 
-# Modell 3: stsb-roberta-base
-```{r, load data, echo=TRUE}
-crossenc <- read.csv("cross_encoder_similarities/cross-encoder_stsb-roberta-base.csv")
-meta <- read.csv("scales_items.csv")
+# ============================================
+# Plot- und Testfunktionen
+# ============================================
+plotfunc <- function(data, eps = 1e-6) {
+  df <- data |>
+    dplyr::group_by(typeNEO, traitPID) |>
+    dplyr::summarize(
+      corr = mean(corrs, na.rm = TRUE),
+      dist = mean(dist01, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      corr_abs = pmin(pmax(abs(corr), eps), 1 - eps) # squeeze nach (0,1)
+    )
+
+  ggplot(df, aes(y = corr_abs, x = dist)) +
+    geom_point(aes(color = typeNEO, shape = traitPID), alpha = 0.8, size = 4) +
+    geom_smooth(
+      method = "glm",
+      method.args = list(family = "quasibinomial"),
+      alpha = 0.2,
+      color = "darkgrey"
+    ) +
+    scale_color_viridis_d() +
+    labs(color = "NEO scale", shape = "PID trait") +
+    xlab("semantic distance (1 − scaled model score)") +
+    ylab("avg |correlation|") +
+    theme_classic()
+}
+
+# logistisches Regressionsmodell auf standardisierte Distanz
+testfunc <- function(data, eps = 1e-6) {
+  df <- data |>
+    dplyr::group_by(typeNEO, traitPID) |>
+    dplyr::summarize(
+      corr = mean(corrs, na.rm = TRUE),
+      dist = mean(dist01, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      corr_abs = pmin(pmax(abs(corr), eps), 1 - eps),
+      dist_z   = as.numeric(scale(dist))
+    )
+
+  summary(glm(corr_abs ~ dist_z, data = df, family = quasibinomial()))
+}
+
+# ============================================
+# Daten laden
+# ============================================
+
+crossenc    <- read.csv("cross_encoder_similarities/cross-encoder_stsb-roberta-base.csv")
+meta        <- read.csv("scales_items.csv")
 scales_data <- read.csv("scales_data.csv")
-```
 
-## Kosinus-Distanz berechnen
-```{r, cosine distance, echo=FALSE}
-crossenc$cosdist <- 1 - crossenc$similarity_crossencoder
-```
+# ============================================
+# Hilfsfunktionen
+# ============================================
+# Modellscore skalieren und Distanz berechnen
+scale_scores <- function(df, model_id) {
+  if (grepl("(?i)mmarco|msmarco|electra|en-de", model_id)) {
+    sigmoid <- function(x) 1 / (1 + exp(-x))
+    df$sim01 <- sigmoid(df$similarity_crossencoder)
+  } else {
+    rng <- range(df$similarity_crossencoder, na.rm = TRUE)
+    if (diff(rng) > 0) {
+      df$sim01 <- (df$similarity_crossencoder - rng[1]) / diff(rng)
+    } else {
+      df$sim01 <- 0
+    }
+  }
+  df$dist01 <- 1 - df$sim01
+  df
+}
 
-## Struktur der Daten
-```{r, structure, echo=FALSE}
-# Alle NEO/PID-IDs aus CrossEncoder
+# numerische Umwandlung
+numify_col <- function(x) {
+  if (is.numeric(x)) return(x)
+  as.numeric(as.character(x))
+}
+
+# ============================================
+# Scores skalieren (Min–Max)
+# ============================================
+crossenc <- scale_scores(crossenc, model_id = "stsb-roberta-base")
+
+# ============================================
+# IDs und Metadaten aufbereiten
+# ============================================
 pid_ids <- intersect(unique(crossenc$itemPID), names(scales_data))
 neo_ids <- intersect(unique(crossenc$itemNEO), names(scales_data))
 
-# Meta-Infos holen & anpassen
 NEO <- meta[meta$itemID %in% neo_ids & meta$scaleID == "NEO", c("itemID", "type")]
 NEO <- NEO[match(neo_ids, NEO$itemID), ]
 
 PID <- meta[meta$itemID %in% pid_ids & meta$scaleID == "PID", c("itemID", "type")]
 PID <- PID[match(pid_ids, PID$itemID), ]
-```
 
-## Korrelationen berechnen und Traits definieren
-```{r, structure, include=FALSE}
-# Korrelationen (60 NEO × 36 PID)
-cormx <- cor(
-  as.matrix(scales_data[, neo_columns]),
-  as.matrix(scales_data[, pid_columns])
-)
+# Spaltenlisten
+neo_columns <- neo_ids
+pid_columns <- pid_ids
 
-# Distanzmatrix (60 x 36)
-cdist <- matrix(nrow = length(neo_ids), ncol = length(pid_ids))
-for (i in seq_along(neo_ids)) {
-  for (j in seq_along(pid_ids)) {
-    match_row <- which(crossenc$itemNEO == neo_ids[i] & crossenc$itemPID == pid_ids[j])
-    if (length(match_row) == 1) {
-      cdist[i, j] <- crossenc$cosdist[match_row]
-    } else {
-      cdist[i, j] <- NA
-    }
-  }
-}
+# Sicherheitschecks
+stopifnot(all(neo_columns %in% names(scales_data)))
+stopifnot(all(pid_columns %in% names(scales_data)))
 
-# Trait-Mapping
+# ============================================
+# Numerische Matrizen bilden
+# ============================================
+neo_mat <- as.matrix(as.data.frame(lapply(scales_data[, neo_columns, drop = FALSE], numify_col)))
+pid_mat <- as.matrix(as.data.frame(lapply(scales_data[, pid_columns, drop = FALSE], numify_col)))
+
+# ============================================
+# Korrelationsmatrix berechnen (60 x 36)
+# ============================================
+cormx <- cor(neo_mat, pid_mat, use = "pairwise.complete.obs")
+
+# Form prüfen
+stopifnot(nrow(cormx) == length(neo_ids), ncol(cormx) == length(pid_ids))
+
+# ============================================
+# Distanzmatrix (60 x 36) aus Cross-Encoder-Output
+# ============================================
+cdist_wide <- crossenc |>
+  dplyr::select(itemNEO, itemPID, dist01) |>
+  tidyr::pivot_wider(names_from = itemPID, values_from = dist01)
+
+# Zeilen/Spalten explizit in gewünschter Reihenfolge
+cdist_wide <- cdist_wide[match(neo_ids, cdist_wide$itemNEO), c("itemNEO", pid_ids)]
+cdist <- as.matrix(cdist_wide[, -1, drop = FALSE]) # drop=FALSE für Matrix-Sicherheit
+
+# Form prüfen
+stopifnot(nrow(cdist) == length(neo_ids), ncol(cdist) == length(pid_ids))
+
+# ============================================
+# Trait-Mapping (PID → Domänen)
+# ============================================
 traits <- c(
-  "emotional lability" = "NegativeAffect",
-  "anxiousness" = "NegativeAffect",
-  "anxiety" = "NegativeAffect",
-  "separation insecurity" = "NegativeAffect",
-  "withdrawal" = "Detachment",
-  "intimacy avoidance" = "Detachment",
-  "intimicy avoidance" = "Detachment",
-  "anhedonia" = "Detachment",
-  "manipulativeness" = "Antagonism",
-  "deceitfulness" = "Antagonism",
-  "grandiosity" = "Antagonism",
-  "irresponsibility" = "Disinhibition",
-  "impulsivity" = "Disinhibition",
-  "distractibility" = "Disinhibition",
-  "eccentricity" = "Psychoticism",
-  "eccentrictiy" = "Psychoticism",
+  "emotional lability"       = "NegativeAffect",
+  "anxiousness"              = "NegativeAffect",
+  "anxiety"                  = "NegativeAffect",
+  "separation insecurity"    = "NegativeAffect",
+  "withdrawal"               = "Detachment",
+  "intimacy avoidance"       = "Detachment",
+  "intimicy avoidance"       = "Detachment",
+  "anhedonia"                = "Detachment",
+  "manipulativeness"         = "Antagonism",
+  "deceitfulness"            = "Antagonism",
+  "grandiosity"              = "Antagonism",
+  "irresponsibility"         = "Disinhibition",
+  "impulsivity"              = "Disinhibition",
+  "distractibility"          = "Disinhibition",
+  "eccentricity"             = "Psychoticism",
+  "eccentrictiy"             = "Psychoticism",
   "perceptual dysregulation" = "Psychoticism",
-  "perceptual dysreg" = "Psychoticism",
-  "unusual beliefs" = "Psychoticism",
-  "perfectionism" = "Anankastia",
-  "rigid perfectionism" = "Anankastia",
-  "rigidity" = "Anankastia",
-  "orderliness" = "Anankastia"
+  "perceptual dysreg"        = "Psychoticism",
+  "unusual beliefs"          = "Psychoticism",
+  "perfectionism"            = "Anankastia",
+  "rigid perfectionism"      = "Anankastia",
+  "rigidity"                 = "Anankastia",
+  "orderliness"              = "Anankastia"
 )
 
-```
-
-## Cordata erstellen
-```{r, create cordata, include=FALSE}
-# (60 x 36 = 2160 Zeilen)
+# ============================================
+# Dataframe (60*36 Zeilen)
+# ============================================
 cordata <- data.frame(
-  corrs = as.vector(cormx),
-  cosdist = as.vector(cdist),
-  typeNEO = NEO$type,
-  typePID = rep(PID$type, each = length(neo_ids)),
-  itemNEO = NEO$itemID,
-  itemPID = rep(PID$itemID, each = length(neo_ids))
+  corrs   = as.vector(cormx),
+  dist01  = as.vector(cdist),
+  typeNEO = rep(NEO$type, times = length(pid_ids)),
+  typePID = rep(PID$type, each  = length(neo_ids)),
+  itemNEO = rep(NEO$itemID, times = length(pid_ids)),
+  itemPID = rep(PID$itemID, each  = length(neo_ids))
 )
+
+# Trait-Domäne anhängen
 cordata$traitPID <- traits[cordata$typePID]
 
-# Kontrolle
+# Sicherheitschecks
 stopifnot(nrow(cordata) == length(as.vector(cormx)))
 stopifnot(nrow(cordata) == length(as.vector(cdist)))
 
-print("Cordata erfolgreich erstellt!")
+# Warnung, falls es nicht gemappte PID-Traits gibt
+if (any(is.na(cordata$traitPID))) {
+  warning("Nicht gemappte PID-Traits: ",
+          paste(sort(unique(cordata$typePID[is.na(cordata$traitPID)])), collapse = ", "))
+}
+
+message("Cordata erfolgreich erstellt!")
+
+# ============================================
+# Modellzusammenfassung + Plot
+# ============================================
+print(testfunc(cordata))
+p <- plotfunc(cordata)
+print(p)
 ```
 
-## Ergebnisse stsb-roberta-base
-```{r, results, echo=TRUE}
-testfunc(cordata)
-```
+Je weiter zwei Items in ihrer Bedeutung voneinander entfernt sind (höhere Distanz), 
+desto geringer ist im Schnitt ihre Korrelation in den Daten. (β = –0.4199, p = 0.003**)
 
-```{r, plot}
-plotfunc(cordata)
-```
+## stsb-roberta-large
+```{r, stsb-roberta-large, echo=TRUE, include=TRUE }
+# ============================================
+# Pakete
+# ============================================
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(viridis)
+library(readr)
 
-# Modell 4: stsb-roberta-large
-```{r, load data, echo=TRUE}
-crossenc <- read.csv("cross_encoder_similarities/cross-encoder_stsb-roberta-large.csv")
-meta <- read.csv("scales_items.csv")
+# ============================================
+# Plot- und Testfunktionen
+# ============================================
+plotfunc <- function(data, eps = 1e-6) {
+  df <- data |>
+    dplyr::group_by(typeNEO, traitPID) |>
+    dplyr::summarize(
+      corr = mean(corrs, na.rm = TRUE),
+      dist = mean(dist01, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      corr_abs = pmin(pmax(abs(corr), eps), 1 - eps) # squeeze nach (0,1)
+    )
+
+  ggplot(df, aes(y = corr_abs, x = dist)) +
+    geom_point(aes(color = typeNEO, shape = traitPID), alpha = 0.8, size = 4) +
+    geom_smooth(
+      method = "glm",
+      method.args = list(family = "quasibinomial"),
+      alpha = 0.2,
+      color = "darkgrey"
+    ) +
+    scale_color_viridis_d() +
+    labs(color = "NEO scale", shape = "PID trait") +
+    xlab("semantic distance (1 − scaled model score)") +
+    ylab("avg |correlation|") +
+    theme_classic()
+}
+
+# logistisches Regressionsmodell auf standardisierte Distanz
+testfunc <- function(data, eps = 1e-6) {
+  df <- data |>
+    dplyr::group_by(typeNEO, traitPID) |>
+    dplyr::summarize(
+      corr = mean(corrs, na.rm = TRUE),
+      dist = mean(dist01, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      corr_abs = pmin(pmax(abs(corr), eps), 1 - eps),
+      dist_z   = as.numeric(scale(dist))
+    )
+
+  summary(glm(corr_abs ~ dist_z, data = df, family = quasibinomial()))
+}
+
+# ============================================
+# Daten laden
+# ============================================
+
+crossenc    <- read.csv("cross_encoder_similarities/cross-encoder_stsb-roberta-large.csv")
+meta        <- read.csv("scales_items.csv")
 scales_data <- read.csv("scales_data.csv")
-```
 
-## Kosinus-Distanz berechnen
-```{r, cosine distance, echo=FALSE}
-crossenc$cosdist <- 1 - crossenc$similarity_crossencoder
-```
+# ============================================
+# Hilfsfunktionen
+# ============================================
+# Modellscore skalieren und Distanz berechnen
+scale_scores <- function(df, model_id) {
+  if (grepl("(?i)mmarco|msmarco|electra|en-de", model_id)) {
+    sigmoid <- function(x) 1 / (1 + exp(-x))
+    df$sim01 <- sigmoid(df$similarity_crossencoder)
+  } else {
+    rng <- range(df$similarity_crossencoder, na.rm = TRUE)
+    if (diff(rng) > 0) {
+      df$sim01 <- (df$similarity_crossencoder - rng[1]) / diff(rng)
+    } else {
+      df$sim01 <- 0
+    }
+  }
+  df$dist01 <- 1 - df$sim01
+  df
+}
 
-## Struktur der Daten
-```{r, structure, echo=FALSE}
-# Alle NEO/PID-IDs aus CrossEncoder
+# numerische Umwandlung
+numify_col <- function(x) {
+  if (is.numeric(x)) return(x)
+  as.numeric(as.character(x))
+}
+
+# ============================================
+# Scores skalieren (Min–Max)
+# ============================================
+crossenc <- scale_scores(crossenc, model_id = "stsb-roberta-large")
+
+# ============================================
+# IDs und Metadaten aufbereiten
+# ============================================
 pid_ids <- intersect(unique(crossenc$itemPID), names(scales_data))
 neo_ids <- intersect(unique(crossenc$itemNEO), names(scales_data))
 
-# Meta-Infos holen & anpassen
 NEO <- meta[meta$itemID %in% neo_ids & meta$scaleID == "NEO", c("itemID", "type")]
 NEO <- NEO[match(neo_ids, NEO$itemID), ]
 
 PID <- meta[meta$itemID %in% pid_ids & meta$scaleID == "PID", c("itemID", "type")]
 PID <- PID[match(pid_ids, PID$itemID), ]
-```
 
-## Korrelationen berechnen und Traits definieren
-```{r, structure, echo=FALSE}
-# Korrelationen (60 NEO × 36 PID)
-cormx <- cor(
-  as.matrix(scales_data[, neo_columns]),
-  as.matrix(scales_data[, pid_columns])
-)
+# Spaltenlisten
+neo_columns <- neo_ids
+pid_columns <- pid_ids
 
-# Distanzmatrix (60 x 36)
-cdist <- matrix(nrow = length(neo_ids), ncol = length(pid_ids))
-for (i in seq_along(neo_ids)) {
-  for (j in seq_along(pid_ids)) {
-    match_row <- which(crossenc$itemNEO == neo_ids[i] & crossenc$itemPID == pid_ids[j])
-    if (length(match_row) == 1) {
-      cdist[i, j] <- crossenc$cosdist[match_row]
-    } else {
-      cdist[i, j] <- NA
-    }
-  }
-}
+# Sicherheitschecks
+stopifnot(all(neo_columns %in% names(scales_data)))
+stopifnot(all(pid_columns %in% names(scales_data)))
 
-# Trait-Mapping
+# ============================================
+# Numerische Matrizen bilden
+# ============================================
+neo_mat <- as.matrix(as.data.frame(lapply(scales_data[, neo_columns, drop = FALSE], numify_col)))
+pid_mat <- as.matrix(as.data.frame(lapply(scales_data[, pid_columns, drop = FALSE], numify_col)))
+
+# ============================================
+# Korrelationsmatrix berechnen (60 x 36)
+# ============================================
+cormx <- cor(neo_mat, pid_mat, use = "pairwise.complete.obs")
+
+# Form prüfen
+stopifnot(nrow(cormx) == length(neo_ids), ncol(cormx) == length(pid_ids))
+
+# ============================================
+# Distanzmatrix (60 x 36) aus Cross-Encoder-Output
+# ============================================
+cdist_wide <- crossenc |>
+  dplyr::select(itemNEO, itemPID, dist01) |>
+  tidyr::pivot_wider(names_from = itemPID, values_from = dist01)
+
+# Zeilen/Spalten explizit in gewünschter Reihenfolge
+cdist_wide <- cdist_wide[match(neo_ids, cdist_wide$itemNEO), c("itemNEO", pid_ids)]
+cdist <- as.matrix(cdist_wide[, -1, drop = FALSE]) # drop=FALSE für Matrix-Sicherheit
+
+# Form prüfen
+stopifnot(nrow(cdist) == length(neo_ids), ncol(cdist) == length(pid_ids))
+
+# ============================================
+# Trait-Mapping (PID → Domänen)
+# ============================================
 traits <- c(
-  "emotional lability" = "NegativeAffect",
-  "anxiousness" = "NegativeAffect",
-  "anxiety" = "NegativeAffect",
-  "separation insecurity" = "NegativeAffect",
-  "withdrawal" = "Detachment",
-  "intimacy avoidance" = "Detachment",
-  "intimicy avoidance" = "Detachment",
-  "anhedonia" = "Detachment",
-  "manipulativeness" = "Antagonism",
-  "deceitfulness" = "Antagonism",
-  "grandiosity" = "Antagonism",
-  "irresponsibility" = "Disinhibition",
-  "impulsivity" = "Disinhibition",
-  "distractibility" = "Disinhibition",
-  "eccentricity" = "Psychoticism",
-  "eccentrictiy" = "Psychoticism",
+  "emotional lability"       = "NegativeAffect",
+  "anxiousness"              = "NegativeAffect",
+  "anxiety"                  = "NegativeAffect",
+  "separation insecurity"    = "NegativeAffect",
+  "withdrawal"               = "Detachment",
+  "intimacy avoidance"       = "Detachment",
+  "intimicy avoidance"       = "Detachment",
+  "anhedonia"                = "Detachment",
+  "manipulativeness"         = "Antagonism",
+  "deceitfulness"            = "Antagonism",
+  "grandiosity"              = "Antagonism",
+  "irresponsibility"         = "Disinhibition",
+  "impulsivity"              = "Disinhibition",
+  "distractibility"          = "Disinhibition",
+  "eccentricity"             = "Psychoticism",
+  "eccentrictiy"             = "Psychoticism",
   "perceptual dysregulation" = "Psychoticism",
-  "perceptual dysreg" = "Psychoticism",
-  "unusual beliefs" = "Psychoticism",
-  "perfectionism" = "Anankastia",
-  "rigid perfectionism" = "Anankastia",
-  "rigidity" = "Anankastia",
-  "orderliness" = "Anankastia"
+  "perceptual dysreg"        = "Psychoticism",
+  "unusual beliefs"          = "Psychoticism",
+  "perfectionism"            = "Anankastia",
+  "rigid perfectionism"      = "Anankastia",
+  "rigidity"                 = "Anankastia",
+  "orderliness"              = "Anankastia"
 )
 
-```
-
-## Cordata erstellen
-```{r, create cordata, echo=FALSE}
-# (60 x 36 = 2160 Zeilen)
+# ============================================
+# Dataframe (60*36 Zeilen)
+# ============================================
 cordata <- data.frame(
-  corrs = as.vector(cormx),
-  cosdist = as.vector(cdist),
-  typeNEO = NEO$type,
-  typePID = rep(PID$type, each = length(neo_ids)),
-  itemNEO = NEO$itemID,
-  itemPID = rep(PID$itemID, each = length(neo_ids))
+  corrs   = as.vector(cormx),
+  dist01  = as.vector(cdist),
+  typeNEO = rep(NEO$type, times = length(pid_ids)),
+  typePID = rep(PID$type, each  = length(neo_ids)),
+  itemNEO = rep(NEO$itemID, times = length(pid_ids)),
+  itemPID = rep(PID$itemID, each  = length(neo_ids))
 )
+
+# Trait-Domäne anhängen
 cordata$traitPID <- traits[cordata$typePID]
 
-# Kontrolle
+# Sicherheitschecks
 stopifnot(nrow(cordata) == length(as.vector(cormx)))
 stopifnot(nrow(cordata) == length(as.vector(cdist)))
 
-print("Cordata erfolgreich erstellt!")
+# Warnung, falls es nicht gemappte PID-Traits gibt
+if (any(is.na(cordata$traitPID))) {
+  warning("Nicht gemappte PID-Traits: ",
+          paste(sort(unique(cordata$typePID[is.na(cordata$traitPID)])), collapse = ", "))
+}
+
+message("Cordata erfolgreich erstellt!")
+
+# ============================================
+# Modellzusammenfassung + Plot
+# ============================================
+print(testfunc(cordata))
+p <- plotfunc(cordata)
+print(p)
 ```
 
-## Ergebnisse stsb_roberta-large
-```{r, results, echo=TRUE}
-testfunc(cordata)
-```
+Je weiter zwei Items in ihrer Bedeutung voneinander entfernt sind (höhere Distanz), 
+desto geringer ist im Schnitt ihre Korrelation in den Daten. (β = –0.4405, p = 0.001**)
 
-```{r, plot, include=TRUE}
-plotfunc(cordata)
-```
+# MS MARCO modelle
+
+## ms-marco-MiniLM-L6-v2
+
+## ms-marco-MiniLM-L12-v2
+
+
+
+# Multilinguale Modelle
+
+## mmarco-mMiniLMv2-L12-H384-v1
+
+## msmarco-MiniLM-L6-en-de-v1
+
+
+
+# GERMAN MS MARCO Modell
+
+## cross-electra-ms-marco-german-uncased
