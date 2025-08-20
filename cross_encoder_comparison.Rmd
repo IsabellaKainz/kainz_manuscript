@@ -96,7 +96,7 @@ plotfunc <- function(data, eps = 1e-6) {
     theme_classic()
 }
 
-# logistisches Regressionsmodell auf standardisierte Distanz
+# logistisches Regressionsmodell mit aggregierten Zellen (NEO-Skala × PID-Domäne)
 testfunc <- function(data, eps = 1e-6) {
   df <- data |>
     dplyr::group_by(typeNEO, traitPID) |>
@@ -123,8 +123,9 @@ scales_data <- read.csv("scales_data.csv")
 # ============================================
 # Hilfsfunktionen
 # ============================================
-# Modellscore skalieren und Distanz berechnen
+
 scale_scores <- function(df, model_id) {
+  # skaliert die Modell-Scores auf [0,1] (sim01) und bildet daraus die Distanz
   if (grepl("(?i)mmarco|msmarco|electra|en-de", model_id)) {
     sigmoid <- function(x) 1 / (1 + exp(-x))
     df$sim01 <- sigmoid(df$similarity_crossencoder)
@@ -180,7 +181,7 @@ pid_mat <- as.matrix(as.data.frame(lapply(scales_data[, pid_columns, drop = FALS
 # ============================================
 # Korrelationsmatrix berechnen (60 x 36)
 # ============================================
-cormx <- cor(neo_mat, pid_mat, use = "pairwise.complete.obs")
+cormx <- cor(neo_mat, pid_mat, use = "pairwise.complete.obs") 
 
 # Form prüfen
 stopifnot(nrow(cormx) == length(neo_ids), ncol(cormx) == length(pid_ids))

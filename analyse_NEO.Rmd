@@ -1,0 +1,231 @@
+# Analyse der NEO Traits
+
+## Neurotizismus
+```{r, roberta-base Neurotizismus, echo=FALSE}
+# Pakete
+library(dplyr)
+library(readr)
+library(lme4)
+library(lmerTest)
+
+# Daten laden
+pairs <- read_csv("pairs_roberta_base_with_types.csv", show_col_types = FALSE)
+
+# CE-Distanz & Itempaar-Korrelation vorbereiten
+pairs <- pairs %>%
+  mutate(
+    distance = if ("distance" %in% names(.)) distance else {
+      sim <- similarity_crossencoder
+      rng <- range(sim, na.rm = TRUE)
+      sim01 <- if (all(sim >= 0, na.rm = TRUE) && all(sim <= 1, na.rm = TRUE)) sim
+               else if (diff(rng) > 0) (sim - rng[1]) / diff(rng) else 0
+      1 - sim01
+    },
+    corrs    = pearson_r,
+    traitPID = trimws(typePID),
+    typeNEO  = trimws(typeNEO)
+  )
+
+# NEO-Trait wählen
+trait_neo <- "Neuroticism"  # "Extraversion","Conscientiousness","Agreeableness","Openness"
+
+plotdata <- pairs %>%
+  filter(typeNEO == trait_neo) %>%
+  select(itemNEO, itemPID, traitPID, corrs, distance)
+
+# |r|
+corrs2 <- plotdata %>%
+  group_by(traitPID) %>%
+  summarise(r = mean(corrs, na.rm = TRUE), .groups = "drop")
+
+dat <- left_join(plotdata, corrs2, by = "traitPID")
+
+# 5) Modell: |r| ~ distance + (1|itemNEO)
+m <- lmer(abs(r) ~ distance + (1 | itemNEO), data = dat, REML = TRUE)
+summary(m)
+confint(m, parm = "distance", method = "Wald")
+```
+
+## Extraversion
+```{r, roberta-base Extraversion, echo=FALSE}
+# Pakete
+library(dplyr)
+library(readr)
+library(lme4)
+library(lmerTest)
+
+# Daten laden
+pairs <- read_csv("pairs_roberta_base_with_types.csv", show_col_types = FALSE)
+
+# CE-Distanz & Itempaar-Korrelation vorbereiten
+pairs <- pairs %>%
+  mutate(
+    distance = if ("distance" %in% names(.)) distance else {
+      sim <- similarity_crossencoder
+      rng <- range(sim, na.rm = TRUE)
+      sim01 <- if (all(sim >= 0, na.rm = TRUE) && all(sim <= 1, na.rm = TRUE)) sim
+               else if (diff(rng) > 0) (sim - rng[1]) / diff(rng) else 0
+      1 - sim01
+    },
+    corrs    = pearson_r,
+    traitPID = trimws(typePID),
+    typeNEO  = trimws(typeNEO)
+  )
+
+# NEO-Trait wählen
+trait_neo <- "Extraversion"  # "Extraversion","Conscientiousness","Agreeableness","Openness"
+
+plotdata <- pairs %>%
+  filter(typeNEO == trait_neo) %>%
+  select(itemNEO, itemPID, traitPID, corrs, distance)
+
+# |r|
+corrs2 <- plotdata %>%
+  group_by(traitPID) %>%
+  summarise(r = mean(corrs, na.rm = TRUE), .groups = "drop")
+
+dat <- left_join(plotdata, corrs2, by = "traitPID")
+
+# 5) Modell: |r| ~ distance + (1|itemNEO)
+m <- lmer(abs(r) ~ distance + (1 | itemNEO), data = dat, REML = TRUE)
+summary(m)
+confint(m, parm = "distance", method = "Wald")
+```
+
+## Conscientiousness
+```{r, roberta-base Conscientiousness, echo=FALSE}
+# Pakete
+library(dplyr)
+library(readr)
+library(lme4)
+library(lmerTest)
+
+# Daten laden
+pairs <- read_csv("pairs_roberta_base_with_types.csv", show_col_types = FALSE)
+
+# CE-Distanz & Itempaar-Korrelation vorbereiten
+pairs <- pairs %>%
+  mutate(
+    distance = if ("distance" %in% names(.)) distance else {
+      sim <- similarity_crossencoder
+      rng <- range(sim, na.rm = TRUE)
+      sim01 <- if (all(sim >= 0, na.rm = TRUE) && all(sim <= 1, na.rm = TRUE)) sim
+               else if (diff(rng) > 0) (sim - rng[1]) / diff(rng) else 0
+      1 - sim01
+    },
+    corrs    = pearson_r,
+    traitPID = trimws(typePID),
+    typeNEO  = trimws(typeNEO)
+  )
+
+# NEO-Trait wählen
+trait_neo <- "Conscientiousness"  # "Extraversion","Conscientiousness","Agreeableness","Openness"
+
+plotdata <- pairs %>%
+  filter(typeNEO == trait_neo) %>%
+  select(itemNEO, itemPID, traitPID, corrs, distance)
+
+# |r|
+corrs2 <- plotdata %>%
+  group_by(traitPID) %>%
+  summarise(r = mean(corrs, na.rm = TRUE), .groups = "drop")
+
+dat <- left_join(plotdata, corrs2, by = "traitPID")
+
+# 5) Modell: |r| ~ distance + (1|itemNEO)
+m <- lmer(abs(r) ~ distance + (1 | itemNEO), data = dat, REML = TRUE)
+summary(m)
+confint(m, parm = "distance", method = "Wald")
+```
+
+## Agreeableness
+```{r, roberta-base Agreeableness, echo=FALSE}
+# Pakete
+library(dplyr)
+library(readr)
+library(lme4)
+library(lmerTest)
+
+# Daten laden
+pairs <- read_csv("pairs_roberta_base_with_types.csv", show_col_types = FALSE)
+
+# CE-Distanz & Itempaar-Korrelation vorbereiten
+pairs <- pairs %>%
+  mutate(
+    distance = if ("distance" %in% names(.)) distance else {
+      sim <- similarity_crossencoder
+      rng <- range(sim, na.rm = TRUE)
+      sim01 <- if (all(sim >= 0, na.rm = TRUE) && all(sim <= 1, na.rm = TRUE)) sim
+               else if (diff(rng) > 0) (sim - rng[1]) / diff(rng) else 0
+      1 - sim01
+    },
+    corrs    = pearson_r,
+    traitPID = trimws(typePID),
+    typeNEO  = trimws(typeNEO)
+  )
+
+# NEO-Trait wählen
+trait_neo <- "Agreeableness"  # "Extraversion","Conscientiousness","Agreeableness","Openness"
+
+plotdata <- pairs %>%
+  filter(typeNEO == trait_neo) %>%
+  select(itemNEO, itemPID, traitPID, corrs, distance)
+
+# |r|
+corrs2 <- plotdata %>%
+  group_by(traitPID) %>%
+  summarise(r = mean(corrs, na.rm = TRUE), .groups = "drop")
+
+dat <- left_join(plotdata, corrs2, by = "traitPID")
+
+# 5) Modell: |r| ~ distance + (1|itemNEO)
+m <- lmer(abs(r) ~ distance + (1 | itemNEO), data = dat, REML = TRUE)
+summary(m)
+confint(m, parm = "distance", method = "Wald")
+```
+
+## Openness
+```{r, roberta-base Openness, echo=FALSE}
+# Pakete
+library(dplyr)
+library(readr)
+library(lme4)
+library(lmerTest)
+
+# Daten laden
+pairs <- read_csv("pairs_roberta_base_with_types.csv", show_col_types = FALSE)
+
+# CE-Distanz & Itempaar-Korrelation vorbereiten
+pairs <- pairs %>%
+  mutate(
+    distance = if ("distance" %in% names(.)) distance else {
+      sim <- similarity_crossencoder
+      rng <- range(sim, na.rm = TRUE)
+      sim01 <- if (all(sim >= 0, na.rm = TRUE) && all(sim <= 1, na.rm = TRUE)) sim
+               else if (diff(rng) > 0) (sim - rng[1]) / diff(rng) else 0
+      1 - sim01
+    },
+    corrs    = pearson_r,
+    traitPID = trimws(typePID),
+    typeNEO  = trimws(typeNEO)
+  )
+
+# NEO-Trait wählen
+trait_neo <- "Extraversion"  # "Extraversion","Conscientiousness","Agreeableness","Openness"
+
+plotdata <- pairs %>%
+  filter(typeNEO == trait_neo) %>%
+  select(itemNEO, itemPID, traitPID, corrs, distance)
+
+# |r|
+corrs2 <- plotdata %>%
+  group_by(traitPID) %>%
+  summarise(r = mean(corrs, na.rm = TRUE), .groups = "drop")
+
+dat <- left_join(plotdata, corrs2, by = "traitPID")
+
+# 5) Modell: |r| ~ distance + (1|itemNEO)
+m <- lmer(abs(r) ~ distance + (1 | itemNEO), data = dat, REML = TRUE)
+summary(m)
+confint(m, parm = "distance", method = "Wald")
+```
