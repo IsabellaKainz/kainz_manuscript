@@ -51,14 +51,13 @@ print(models)
 knitr::kable(models, digits = 4, caption = "Vergleich der Cross-Encoder-Modelle")
 ```
 
-
 # Analyse 
 
 ## STS Modelle
 
 ### stsb-TinyBERT-L4
 ```{r, stsb-TinyBERT-L4, echo=TRUE, include=TRUE }
-# ========================================
+# ============================================
 # Pakete
 # ============================================
 library(ggplot2)
@@ -110,8 +109,7 @@ testfunc <- function(data, eps = 1e-6) {
       corr_abs = pmin(pmax(abs(corr), eps), 1 - eps),
       dist_z   = as.numeric(scale(dist))
     )
-
-  summary(glm(corr_abs ~ dist_z, data = df, family = quasibinomial()))
+    glm(corr_abs ~ dist_z, data = df, family = quasibinomial())
 }
 
 # ============================================
@@ -261,13 +259,14 @@ message("Cordata erfolgreich erstellt!")
 # Modellzusammenfassung + Plot
 # ============================================
 print(testfunc(cordata))
-p <- plotfunc(cordata)
-print(p)
-```
 
+tinybert <- testfunc(cordata)
+print(summary(tinybert))
+
+res_tinybert <- resid(tinybert)
+```
 Je weiter zwei Items in ihrer Bedeutung voneinander entfernt sind (höhere Distanz), 
 desto geringer ist im Schnitt ihre Korrelation in den Daten. (β = –0.3383, p = 0.0388*)
-
 
 ### stsb-distilroberta-base
 ```{r, stsb-distilroberta-base, echo=TRUE, include=TRUE }
@@ -323,8 +322,8 @@ testfunc <- function(data, eps = 1e-6) {
       corr_abs = pmin(pmax(abs(corr), eps), 1 - eps),
       dist_z   = as.numeric(scale(dist))
     )
-
-  summary(glm(corr_abs ~ dist_z, data = df, family = quasibinomial()))
+    
+    glm(corr_abs ~ dist_z, data = df, family = quasibinomial())
 }
 
 # ============================================
@@ -473,9 +472,11 @@ message("Cordata erfolgreich erstellt!")
 # ============================================
 # Modellzusammenfassung + Plot
 # ============================================
-print(testfunc(cordata))
-p <- plotfunc(cordata)
-print(p)
+
+distilroberta <- testfunc(cordata)
+print(summary(distilroberta))
+
+res_distilroberta <- resid(distilroberta)
 ```
 
 Auch hier zeigt sich die Tendenz: Je weiter zwei Items in ihrer Bedeutung voneinander entfernt sind (höhere Distanz), 
@@ -535,8 +536,8 @@ testfunc <- function(data, eps = 1e-6) {
       corr_abs = pmin(pmax(abs(corr), eps), 1 - eps),
       dist_z   = as.numeric(scale(dist))
     )
-
-  summary(glm(corr_abs ~ dist_z, data = df, family = quasibinomial()))
+    
+    glm(corr_abs ~ dist_z, data = df, family = quasibinomial())
 }
 
 # ============================================
@@ -685,11 +686,12 @@ message("Cordata erfolgreich erstellt!")
 # ============================================
 # Modellzusammenfassung + Plot
 # ============================================
-print(testfunc(cordata))
-p <- plotfunc(cordata)
-print(p)
-```
 
+roberta_base <- testfunc(cordata)
+print(summary(roberta_base))
+
+res_roberta_base <- resid(roberta_base)
+```
 Je weiter zwei Items in ihrer Bedeutung voneinander entfernt sind (höhere Distanz), 
 desto geringer ist im Schnitt ihre Korrelation in den Daten. (β = –0.4199, p = 0.003**)
 
@@ -747,8 +749,8 @@ testfunc <- function(data, eps = 1e-6) {
       corr_abs = pmin(pmax(abs(corr), eps), 1 - eps),
       dist_z   = as.numeric(scale(dist))
     )
-
-  summary(glm(corr_abs ~ dist_z, data = df, family = quasibinomial()))
+    
+    glm(corr_abs ~ dist_z, data = df, family = quasibinomial())
 }
 
 # ============================================
@@ -897,13 +899,51 @@ message("Cordata erfolgreich erstellt!")
 # ============================================
 # Modellzusammenfassung + Plot
 # ============================================
-print(testfunc(cordata))
-p <- plotfunc(cordata)
-print(p)
+roberta_large <- testfunc(cordata)
+print(summary(roberta_large))
+
+res_roberta_large <- resid(roberta_large)
 ```
 
 Je weiter zwei Items in ihrer Bedeutung voneinander entfernt sind (höhere Distanz), 
 desto geringer ist im Schnitt ihre Korrelation in den Daten. (β = –0.4405, p = 0.001**)
+
+# stsb Residuen Plots
+```{r, stsb res plots, echo=TRUE, include=TRUE }
+library(ggplot2)
+
+# Residuen
+resid_type <- "deviance"  # "deviance" oder "pearson"
+
+models <- list(
+  "TinyBERT"            = tinybert,
+  "DistilRoBERTa-base"  = distilroberta,
+  "RoBERTa-base"        = roberta_base,
+  "RoBERTa-large"       = roberta_large
+)
+
+# in langes Dataframe bringen
+res_df <- do.call(rbind, lapply(names(models), function(nm) {
+  r <- resid(models[[nm]], type = resid_type)
+  data.frame(model = nm, resid = as.numeric(r), stringsAsFactors = FALSE)
+}))
+
+res_df <- subset(res_df, is.finite(resid))
+res_df$model <- factor(res_df$model, levels = names(models))
+
+# === 3) Boxplots nebeneinander ===
+p <- ggplot(res_df, aes(x = model, y = resid)) +
+    geom_hline(yintercept = 0, linewidth = 0.2) +
+    geom_boxplot(outlier.alpha = 0.4, width = 0.6) +
+    labs(
+      title = sprintf("STSB Modellvergleich", resid_type),
+      x = "Modell",
+      y = "Residuen"
+    ) +
+    theme_minimal(base_size = 12)
+
+ggsave("plots/stsb_boxplots.jpg", plot = p, width = 8, height = 5, dpi = 300)
+```
 
 ## MS MARCO modelle
 
@@ -963,7 +1003,7 @@ testfunc <- function(data, eps = 1e-6) {
       dist_z   = as.numeric(scale(dist))
     )
 
-  summary(glm(corr_abs ~ dist_z, data = df, family = quasibinomial()))
+  glm(corr_abs ~ dist_z, data = df, family = quasibinomial())
 }
 
 # ============================================
@@ -1112,9 +1152,10 @@ message("Cordata erfolgreich erstellt!")
 # ============================================
 # Modellzusammenfassung + Plot
 # ============================================
-print(testfunc(cordata))
-p <- plotfunc(cordata)
-print(p)
+ms_marco_mini_L6 <- testfunc(cordata)
+print(summary(ms_marco_mini_L6))
+
+res_ms_marco_mini_L6 <- resid(ms_marco_mini_L6)
 ```
 
 Je weiter zwei Items in ihrer Bedeutung voneinander entfernt sind (höhere Distanz), 
@@ -1176,7 +1217,7 @@ testfunc <- function(data, eps = 1e-6) {
       dist_z   = as.numeric(scale(dist))
     )
 
-  summary(glm(corr_abs ~ dist_z, data = df, family = quasibinomial()))
+  glm(corr_abs ~ dist_z, data = df, family = quasibinomial())
 }
 
 # ============================================
@@ -1325,9 +1366,10 @@ message("Cordata erfolgreich erstellt!")
 # ============================================
 # Modellzusammenfassung + Plot
 # ============================================
-print(testfunc(cordata))
-p <- plotfunc(cordata)
-print(p)
+ms_marco_mini_L12 <- testfunc(cordata)
+print(summary(ms_marco_mini_L12))
+
+res_ms_marco_mini_L12 <- resid(ms_marco_mini_L12)
 ```
 Je weiter zwei Items in ihrer Bedeutung voneinander entfernt sind (höhere Distanz), 
 desto geringer ist im Schnitt ihre Korrelation in den Daten. Der Zusammenhang ist jedoch nicht signifikant (β = –0.2567, p = 0.125)
@@ -1391,7 +1433,7 @@ testfunc <- function(data, eps = 1e-6) {
       dist_z   = as.numeric(scale(dist))
     )
 
-  summary(glm(corr_abs ~ dist_z, data = df, family = quasibinomial()))
+  glm(corr_abs ~ dist_z, data = df, family = quasibinomial())
 }
 
 # ============================================
@@ -1540,9 +1582,10 @@ message("Cordata erfolgreich erstellt!")
 # ============================================
 # Modellzusammenfassung + Plot
 # ============================================
-print(testfunc(cordata))
-p <- plotfunc(cordata)
-print(p)
+mmarco_L12 <- testfunc(cordata)
+print(summary(mmarco_L12))
+
+res_mmarco_L12 <- resid(mmarco_L12)
 ```
 
 Dieses Modell zeigt keinen Zusammenhang zwischen semantischer Distanz und Korrelation (β = –0.0481, p = 0.757).
@@ -1605,7 +1648,7 @@ testfunc <- function(data, eps = 1e-6) {
       dist_z   = as.numeric(scale(dist))
     )
 
-  summary(glm(corr_abs ~ dist_z, data = df, family = quasibinomial()))
+  glm(corr_abs ~ dist_z, data = df, family = quasibinomial())
 }
 
 # ============================================
@@ -1754,9 +1797,10 @@ message("Cordata erfolgreich erstellt!")
 # ============================================
 # Modellzusammenfassung + Plot
 # ============================================
-print(testfunc(cordata))
-p <- plotfunc(cordata)
-print(p)
+ms_marco_de <- testfunc(cordata)
+print(summary(ms_marco_de))
+
+res_ms_marco_de <- resid(ms_marco_de)
 ```
 
 Je weiter zwei Items in ihrer Bedeutung voneinander entfernt sind (höhere Distanz), 
@@ -1820,7 +1864,7 @@ testfunc <- function(data, eps = 1e-6) {
       dist_z   = as.numeric(scale(dist))
     )
 
-  summary(glm(corr_abs ~ dist_z, data = df, family = quasibinomial()))
+  glm(corr_abs ~ dist_z, data = df, family = quasibinomial())
 }
 
 # ============================================
@@ -1969,12 +2013,51 @@ message("Cordata erfolgreich erstellt!")
 # ============================================
 # Modellzusammenfassung + Plot
 # ============================================
-print(testfunc(cordata))
-p <- plotfunc(cordata)
-print(p)
+electra <- testfunc(cordata)
+print(summary(electra))
+
+res_electra <- resid(electra)
 ```
 
 Dieses Modell zeigt keinen Zusammenhang zwischen semantischer Distanz und Korrelation (β = –0.1319, p = 0.389).
+
+# Marco Residuen Plots
+```{r, marco res plots, echo=TRUE, include=TRUE }
+library(ggplot2)
+
+# Residuen
+resid_type <- "deviance"  # "deviance" oder "pearson"
+
+models <- list(
+  "MS Marco mini L6 v2"            = ms_marco_mini_L6,
+  "MS Marco mini L12 v2"  = ms_marco_mini_L12,
+  "MM Marco miniM2 L12 v1"        = mmarco_L12,
+  "MS Marco mini de"       = ms_marco_de,
+  "ELECTRA"                = electra
+)
+
+# in langes Dataframe bringen
+res_df <- do.call(rbind, lapply(names(models), function(nm) {
+  r <- resid(models[[nm]], type = resid_type)
+  data.frame(model = nm, resid = as.numeric(r), stringsAsFactors = FALSE)
+}))
+
+res_df <- subset(res_df, is.finite(resid))
+res_df$model <- factor(res_df$model, levels = names(models))
+
+# === 3) Boxplots nebeneinander ===
+p <- ggplot(res_df, aes(x = model, y = resid)) +
+    geom_hline(yintercept = 0, linewidth = 0.2) +
+    geom_boxplot(outlier.alpha = 0.4, width = 0.6) +
+    labs(
+      title = sprintf("MARCO Modellvergleich", resid_type),
+      x = "Modell",
+      y = "Residuen"
+    ) +
+    theme_minimal(base_size = 12)
+
+ggsave("plots/marco_boxplots.jpg", plot = p, width = 8, height = 5, dpi = 300)
+```
 
 ## NLI Modelle
 
@@ -2034,7 +2117,7 @@ testfunc <- function(data, eps = 1e-6) {
       dist_z   = as.numeric(scale(dist))
     )
 
-  summary(glm(corr_abs ~ dist_z, data = df, family = quasibinomial()))
+  glm(corr_abs ~ dist_z, data = df, family = quasibinomial())
 }
 
 # ============================================
@@ -2198,9 +2281,10 @@ message("Cordata erfolgreich erstellt!")
 # ============================================
 # Modellzusammenfassung + Plot
 # ============================================
-print(testfunc(cordata))
-p <- plotfunc(cordata)
-print(p)
+nil_deberta <- testfunc(cordata)
+print(summary(nil_deberta))
+
+res_nil_deberta <- resid(nil_deberta)
 ```
 Dieses Modell zeigt keinen Zusammenhang zwischen semantischer Distanz und Korrelation (β = –0.1462, p = 0.368).
 
@@ -2260,7 +2344,7 @@ testfunc <- function(data, eps = 1e-6) {
       dist_z   = as.numeric(scale(dist))
     )
 
-  summary(glm(corr_abs ~ dist_z, data = df, family = quasibinomial()))
+  glm(corr_abs ~ dist_z, data = df, family = quasibinomial())
 }
 
 # ============================================
@@ -2423,9 +2507,10 @@ message("Cordata erfolgreich erstellt!")
 # ============================================
 # Modellzusammenfassung + Plot
 # ============================================
-print(testfunc(cordata))
-p <- plotfunc(cordata)
-print(p)
+nil_distilroberta <- testfunc(cordata)
+print(summary(nil_distilroberta))
+
+res_nil_distilroberta <- resid(nil_distilroberta)
 ```
 
 Dieses Modell zeigt keinen Zusammenhang zwischen semantischer Distanz und Korrelation (β = 0.04038, p = 0.806).
@@ -2488,7 +2573,7 @@ testfunc <- function(data, eps = 1e-6) {
       dist_z   = as.numeric(scale(dist))
     )
 
-  summary(glm(corr_abs ~ dist_z, data = df, family = quasibinomial()))
+  glm(corr_abs ~ dist_z, data = df, family = quasibinomial())
 }
 
 # ============================================
@@ -2639,9 +2724,10 @@ message("Cordata erfolgreich erstellt!")
 # ============================================
 # Modellzusammenfassung + Plot
 # ============================================
-print(testfunc(cordata))
-p <- plotfunc(cordata)
-print(p)
+quora <- testfunc(cordata)
+print(summary(quora))
+
+res_quora <- resid(quora)
 ```
 
 Dieses Modell zeigt keinen Zusammenhang zwischen semantischer Distanz und Korrelation (β = -0.2075, p = 0.143).
@@ -2696,7 +2782,7 @@ testfunc <- function(data, eps = 1e-6) {
       corr_abs = pmin(pmax(abs(corr), eps), 1 - eps),
       dist_z   = as.numeric(scale(dist))
     )
-  summary(glm(corr_abs ~ dist_z, data = df, family = quasibinomial()))
+  glm(corr_abs ~ dist_z, data = df, family = quasibinomial())
 }
 
 # ============================================
@@ -2828,9 +2914,99 @@ message("Cordata erfolgreich erstellt!")
 # ============================================
 # Modell + Plot
 # ============================================
-print(testfunc(cordata))
-p <- plotfunc(cordata)
-print(p)
+bge_reranker <- testfunc(cordata)
+print(summary(bge_reranker))
+
+res_bge_reranker <- resid(bge_reranker)
 ```
 Je weiter zwei Items in ihrer Bedeutung voneinander entfernt sind (höhere Distanz), 
 desto geringer ist im Schnitt ihre Korrelation in den Daten. Der Zusammenhang ist jedoch nicht signifikant (β = –0.3013, p = 0.0531)
+
+```{r, nli res plots, echo=TRUE, include=TRUE }
+library(ggplot2)
+
+# Residuen
+resid_type <- "deviance"  # "deviance" oder "pearson"
+
+models <- list(
+  "NIL deberta"            = nil_deberta,
+  "NIL distilroberta"  = nil_distilroberta,
+  "Quora"       = quora,
+  "BGE Reranker"                = bge_reranker
+)
+
+# in langes Dataframe bringen
+res_df <- do.call(rbind, lapply(names(models), function(nm) {
+  r <- resid(models[[nm]], type = resid_type)
+  data.frame(model = nm, resid = as.numeric(r), stringsAsFactors = FALSE)
+}))
+
+res_df <- subset(res_df, is.finite(resid))
+res_df$model <- factor(res_df$model, levels = names(models))
+
+# === 3) Boxplots nebeneinander ===
+p <- ggplot(res_df, aes(x = model, y = resid)) +
+    geom_hline(yintercept = 0, linewidth = 0.2) +
+    geom_boxplot(outlier.alpha = 0.4, width = 0.6) +
+    labs(
+      title = sprintf("NIL Modellvergleich", resid_type),
+      x = "Modell",
+      y = "Residuen"
+    ) +
+    theme_minimal(base_size = 12)
+
+ggsave("plots/nil_boxplots.jpg", plot = p, width = 8, height = 5, dpi = 300)
+```
+
+```{r, all models res plots, echo=TRUE, include=TRUE }
+library(ggplot2)
+
+# Residuen
+resid_type <- "deviance"  # "deviance" oder "pearson"
+
+models <- list(
+  "TinyBERT"              = tinybert,
+  "DistilRoBERTa-base"    = distilroberta,
+  "RoBERTa-base"          = roberta_base,
+  "RoBERTa-large"         = roberta_large,
+  "MS Marco mini L6 v2"   = ms_marco_mini_L6,
+  "MS Marco mini L12 v2"  = ms_marco_mini_L12,
+  "MM Marco miniM2 L12 v1"= mmarco_L12,
+  "MS Marco mini de"      = ms_marco_de,
+  "ELECTRA"               = electra,
+  "NIL-deberta"           = nil_deberta,
+  "NIL-distilroberta"     = nil_distilroberta,
+  "Quora"                 = quora,
+  "BGE Reranker"          = bge_reranker
+)
+
+# Dataframe erstellen
+res_df <- do.call(rbind, lapply(names(models), function(nm) {
+  r <- resid(models[[nm]], type = resid_type)
+  data.frame(model = nm, resid = as.numeric(r), stringsAsFactors = FALSE)
+}))
+
+res_df <- subset(res_df, is.finite(resid))
+res_df$model <- factor(res_df$model, levels = names(models))
+
+# === Boxplots mit Farben + Legende ===
+p <- ggplot(res_df, aes(x = "", y = resid, fill = model)) +
+  geom_hline(yintercept = 0, linewidth = 0.2) +
+  geom_boxplot(outlier.alpha = 0.4, width = 0.6, position = position_dodge(width = 0.8)) +
+  labs(
+    title = sprintf("Modellvergleich der Residuen (%s)", resid_type),
+    x = NULL,
+    y = "Residuen",
+    fill = "Modell"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    axis.text.x = element_blank(),   # X-Achsen-Beschriftung entfernen
+    axis.ticks.x = element_blank(),  # keine Ticks unten
+    legend.position = "right"        # Legende anzeigen
+  )
+
+# Speichern
+ggsave("plots/all_models_boxplots.jpg", plot = p, width = 10, height = 6, dpi = 300)
+
+```
