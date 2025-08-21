@@ -12,3 +12,6 @@ functions.py
 preprocessing.ipynb
 test.Rmd
 datasets/
+
+.Rproj.user
+.Rhistory
