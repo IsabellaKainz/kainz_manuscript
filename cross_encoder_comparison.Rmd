@@ -269,6 +269,30 @@ res_tinybert <- resid(tinybert)
 Je weiter zwei Items in ihrer Bedeutung voneinander entfernt sind (höhere Distanz), 
 desto geringer ist im Schnitt ihre Korrelation in den Daten. (β = –0.3383, p = 0.0388*)
 
+#### item-level analysis
+
+The aggregate analysis asks the question of whether the correlation between couples of scales is associated to the semantic similarity of their components.
+
+The question of the capacity of models to predict responses is best assessed by an analysis of the item pairs. A logistic regression with overdispersion is used to account for the use of ratios, and the possible association between related items.
+
+
+```{r}
+# Repeated measurements for items
+fit <- glm(abs(corrs) ~ dist01, data = cordata, family = quasibinomial)
+summary(fit)
+```
+
+The test statistic is 4.3, which shows that the semantic distance is significantly associated with the correlations of responses. Yet, when we plot the pairs, we see that the predictive capacity of the model is limited.
+
+
+```{r, message=F}
+ggplot(cordata, aes(dist01,abs(corrs))) + 
+  geom_smooth(method = "glm", method.args = list(family = "quasibinomial")) + 
+  geom_point(alpha = 0.1) + theme_minimal()
+```
+
+
+
 ### stsb-distilroberta-base
 ```{r, stsb-distilroberta-base, echo=TRUE, include=TRUE }
 # ============================================
@@ -908,6 +932,26 @@ res_roberta_large <- resid(roberta_large)
 
 Je weiter zwei Items in ihrer Bedeutung voneinander entfernt sind (höhere Distanz), 
 desto geringer ist im Schnitt ihre Korrelation in den Daten. (β = –0.4405, p = 0.001**)
+
+#### Item-level analysis
+
+We estimate the model at item level.
+
+
+```{r}
+# Quasibinomial model for ratios
+fit <- glm(abs(corrs) ~ dist01, data = cordata, family = quasibinomial)
+summary(fit)
+```
+
+We now have a quite significant association between the distance of the cross-encoder and the responses of participants.
+
+The plot also shows a better slope in the fitted line, even if there is a lot of unexplained variance in the data.
+
+```{r, message=F}
+ggplot(cordata, aes(dist01,abs(corrs))) + geom_smooth(method = "glm", method.args = list(family = "quasibinomial")) + geom_point(alpha = 0.1) + theme_minimal()
+```
+
 
 # stsb Residuen Plots
 ```{r, stsb res plots, echo=TRUE, include=TRUE }
