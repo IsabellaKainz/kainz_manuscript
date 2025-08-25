@@ -931,7 +931,27 @@ res_roberta_large <- resid(roberta_large)
 ```
 
 Je weiter zwei Items in ihrer Bedeutung voneinander entfernt sind (höhere Distanz), 
-desto geringer ist im Schnitt ihre Korrelation in den Daten. (β = –0.4405, p = 0.001**)
+desto geringer ist im Schnitt ihre Korrelation in den Daten. (β = –0.4405, p = 0.001**).
+
+```{r, message = F}
+plotfunc(cordata)
+```
+
+This is the pairwise plot for this model.
+
+```{r, message = F}
+ggplot(cordata |> group_by(typeNEO, traitPID) |> summarize(corr = mean(corrs), dist = mean(dist01)),
+       aes(y = corr, x = dist)) +
+  geom_hline(yintercept = 0, color = "darkgrey", show.legend = F) + 
+  geom_point(aes(color = typeNEO, shape = traitPID), alpha = 0.8, size = 4) + 
+  geom_smooth(aes(color = typeNEO), method = "lm", se = F) +
+  scale_color_viridis_d() + 
+  labs(color = "NEO trait", shape = "PID domain") + 
+  xlab("semantic distance") + ylab("avg correlation") +
+  theme_classic()
+         
+```
+
 
 #### Item-level analysis
 
