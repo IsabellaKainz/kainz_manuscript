@@ -291,6 +291,15 @@ ggplot(cordata, aes(dist01,abs(corrs))) +
   geom_point(alpha = 0.1) + theme_minimal()
 ```
 
+Test
+```{r, message=F}
+library(glmmTMB)
+test <- glmmTMB(abs(corrs) ~ dist01 + (1|itemNEO) + (1|itemPID),
+                family = beta_family(), data = cordata)
+
+summary(test)
+```
+
 
 
 ### stsb-distilroberta-base

@@ -1,0 +1,487 @@
+---
+title: "MainAnalysis.Rmd"
+output: html_document
+date: "2025-08-27"
+---
+# Cross Encoder Comparison
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+
+# ===== packages =====
+suppressPackageStartupMessages({
+  library(R6)
+  library(ggplot2)
+  library(dplyr)
+  library(tidyr)
+  library(readr)
+  library(rlang)
+  library(purrr)
+  library(broom)
+  library(viridis)
+})
+
+# ===== PID traits =====
+trait_map <- c(
+  "emotional lability"       = "NegativeAffect",
+  "anxiousness"              = "NegativeAffect",
+  "anxiety"                  = "NegativeAffect",
+  "separation insecurity"    = "NegativeAffect",
+  "withdrawal"               = "Detachment",
+  "intimacy avoidance"       = "Detachment",
+  "intimicy avoidance"       = "Detachment",
+  "anhedonia"                = "Detachment",
+  "manipulativeness"         = "Antagonism",
+  "deceitfulness"            = "Antagonism",
+  "grandiosity"              = "Antagonism",
+  "irresponsibility"         = "Disinhibition",
+  "impulsivity"              = "Disinhibition",
+  "distractibility"          = "Disinhibition",
+  "eccentricity"             = "Psychoticism",
+  "eccentrictiy"             = "Psychoticism",
+  "perceptual dysregulation" = "Psychoticism",
+  "perceptual dysreg"        = "Psychoticism",
+  "unusual beliefs"          = "Psychoticism",
+  "perfectionism"            = "Anankastia",
+  "rigid perfectionism"      = "Anankastia",
+  "rigidity"                 = "Anankastia",
+  "orderliness"              = "Anankastia"
+)
+
+# ===== converting characters/factors =====
+numify_col <- function(x) if (is.numeric(x)) x else suppressWarnings(as.numeric(as.character(x)))
+
+# ===== scaling  =====
+scale_scores_by_model <- function(df,
+                                  model_id,
+                                  score_col = "similarity_crossencoder",
+                                  mode = c("auto", "prob", "logit", "minmax"),
+                                  eps = 1e-6) {
+  mode <- match.arg(mode)
+  stopifnot(score_col %in% names(df))
+  s <- df[[score_col]]
+
+  clamp01 <- function(x) pmin(pmax(x, eps), 1 - eps)
+  is_in_01 <- function(x) all(is.finite(x)) && min(x, na.rm=TRUE) >= 0 && max(x, na.rm=TRUE) <= 1
+
+  # Modell-Familien erkennen
+  is_ms_like   <- grepl("(?i)ms-?marco|mmarco|electra|en-?de", model_id)
+  is_stsb_like <- grepl("(?i)stsb", model_id)
+
+  if (mode == "auto") {
+    if (is_in_01(s)) {
+      mode <- "prob"             # bereits 0..1 -> NICHT min-maxen, NICHT sigmoidieren
+    } else if (is_ms_like) {
+      mode <- "logit"            # MS MARCO typisch -> Logits -> Sigmoid
+    } else if (is_stsb_like) {
+      mode <- "minmax"           # STSb: unklare Skala → Fallback (siehe Hinweis unten)
+    } else {
+      mode <- "minmax"
+    }
+  }
+
+  sim01 <- switch(
+    mode,
+    "prob"   = clamp01(s),           # schon 0..1
+    "logit"  = clamp01(plogis(s)),   # Logits → 0..1
+    "minmax" = {
+      rng <- range(s, na.rm = TRUE)
+      if (is.finite(rng[1]) && is.finite(rng[2]) && diff(rng) > 0) {
+        clamp01((s - rng[1]) / diff(rng))
+      } else {
+        rep(0.5, length(s))
+      }
+    }
+  )
+
+  df$sim01    <- sim01
+  df$dist01   <- 1 - sim01
+  df$sim_mode <- mode
+  df
+}
+
+
+# ============================================
+# CrossEncoderAnalysis
+# ============================================
+CrossEncoderAnalysis <- R6::R6Class(
+  "CrossEncoderAnalysis",
+  public = list(
+    model_id      = NULL, # cross encoder model
+    eps           = NULL, # numeric stability
+    crossenc      = NULL, # df cross encoder output
+    meta          = NULL, # df meta data
+    scales_data   = NULL, # df survey data
+    neo_ids       = NULL, # id list NEO
+    pid_ids       = NULL, # id listPID
+    NEO           = NULL, # meta data NEO
+    PID           = NULL, # meta data PID
+    neo_mat       = NULL, # NEO matrices
+    pid_mat       = NULL, # PID matrices
+    cormx         = NULL, # correlations NEO×PID
+    cdist         = NULL, # distances NEO×PID
+    cordata       = NULL, # df long format
+    fit           = NULL, # GLM¨
+    
+    # Constructor
+    initialize = function(model_id,
+                          crossenc_path,
+                          meta_path = "scales_items.csv",
+                          scales_path = "scales_data.csv",
+                          eps = 1e-6) {
+      self$model_id <- model_id
+      self$eps      <- eps
+
+      # --- load data ---
+      self$crossenc    <- readr::read_csv(crossenc_path, show_col_types = FALSE)
+      self$meta        <- readr::read_csv(meta_path, show_col_types = FALSE)
+      self$scales_data <- readr::read_csv(scales_path, show_col_types = FALSE)
+
+      # --- proprocessing ---
+      self$crossenc <- scale_scores_by_model(self$crossenc, model_id = self$model_id)
+      self$prep_ids_()
+      self$build_matrices_()
+      self$compute_cordata_()
+      invisible(self)
+    },
+
+    # --- model fit ---
+    fit_model = function() {
+      df <- self$cordata |>
+        group_by(typeNEO, traitPID, .drop = FALSE) |>
+        summarize(
+          corr = mean(corrs, na.rm = TRUE),
+          dist = mean(dist01, na.rm = TRUE),
+          .groups = "drop"
+        ) |>
+        mutate(
+          corr_abs = pmin(pmax(abs(corr), self$eps), 1 - self$eps),
+          dist_z   = as.numeric(scale(dist))
+        )
+
+      self$fit <- glm(corr_abs ~ dist_z, data = df, family = quasibinomial())
+      invisible(self)
+    },
+
+    # --- tidy-summary (main coefficient) ---
+    tidy_summary = function() {
+      if (is.null(self$fit)) abort("Model not fitted. Call $fit_model() first.")
+      broom::tidy(self$fit) |>
+        filter(term == "dist_z") |>
+        mutate(model_id = self$model_id, .before = 1)
+    },
+
+    # --- full summary ---
+    print_model = function() {
+      if (is.null(self$fit)) abort("Model not fitted. Call $fit_model() first.")
+      print(summary(self$fit))
+      invisible(self)
+    },
+
+    # --- residuals ---
+    residuals = function(type = c("deviance","pearson","response","working")){
+      type <- match.arg(type)
+      if (is.null(self$fit)) abort("Model not fitted. Call $fit_model() first.")
+      stats::residuals(self$fit, type = type)
+    },
+
+    # --- plots ---
+    plot = function() {
+      df <- self$cordata |>
+        group_by(typeNEO, traitPID, .drop = FALSE) |>
+        summarize(
+          corr = mean(corrs, na.rm = TRUE),
+          dist = mean(dist01, na.rm = TRUE),
+          .groups = "drop"
+        ) |>
+        mutate(
+          corr_abs = pmin(pmax(abs(corr), self$eps), 1 - self$eps)
+        )
+
+      ggplot(df, aes(y = corr_abs, x = dist)) +
+        geom_point(aes(color = typeNEO, shape = traitPID), alpha = 0.8, size = 3.5) +
+        geom_smooth(
+          method = "glm",
+          method.args = list(family = "quasibinomial"),
+          alpha = 0.20,
+          color = "darkgrey"
+        ) +
+        scale_color_viridis_d() +
+        labs(
+          title = paste0(self$model_id),
+          color = "NEO scale", shape = "PID trait"
+        ) +
+        xlab("semantic distance (1 − scaled model score)") +
+        ylab("avg |correlation|") +
+        theme_classic()
+    },
+
+    # -------- intern Steps ------------
+    
+    # Collect and order the valid NEO/PID item IDs from the cross-encoder data and               scales_data, and prepares their metadata.
+    prep_ids_ = function() {
+      self$pid_ids <- intersect(unique(self$crossenc$itemPID), names(self$scales_data))
+      self$neo_ids <- intersect(unique(self$crossenc$itemNEO), names(self$scales_data))
+
+      self$NEO <- self$meta |>
+        filter(itemID %in% self$neo_ids, scaleID == "NEO") |>
+        select(itemID, type) |>
+        slice(match(self$neo_ids, itemID))
+
+      self$PID <- self$meta |>
+        filter(itemID %in% self$pid_ids, scaleID == "PID") |>
+        select(itemID, type) |>
+        slice(match(self$pid_ids, itemID))
+
+      # check 
+      stopifnot(all(self$neo_ids %in% names(self$scales_data)))
+      stopifnot(all(self$pid_ids %in% names(self$scales_data)))
+    },
+
+    # Builds numeric matrices for NEO and PID item responses, computes the NEO×PID               correlation matrix, and aligns the cross-encoder distance matrix.
+    build_matrices_ = function() {
+      neo_cols <- self$neo_ids
+      pid_cols <- self$pid_ids
+
+      self$neo_mat <- self$scales_data[, neo_cols, drop = FALSE] |>
+        lapply(numify_col) |>
+        as.data.frame() |>
+        as.matrix()
+
+      self$pid_mat <- self$scales_data[, pid_cols, drop = FALSE] |>
+        lapply(numify_col) |>
+        as.data.frame() |>
+        as.matrix()
+
+      # Correlation matrix (NEO × PID)
+      self$cormx <- cor(self$neo_mat, self$pid_mat, use = "pairwise.complete.obs")
+
+      stopifnot(nrow(self$cormx) == length(self$neo_ids),
+                ncol(self$cormx) == length(self$pid_ids))
+
+      # Distance matrix from cross-encoder output
+      cdist_wide <- self$crossenc |>
+        select(itemNEO, itemPID, dist01) |>
+        tidyr::pivot_wider(names_from = itemPID, values_from = dist01)
+
+      cdist_wide <- cdist_wide[match(self$neo_ids, cdist_wide$itemNEO), c("itemNEO",
+                    self$pid_ids)]
+      self$cdist <- as.matrix(cdist_wide[, -1, drop = FALSE])
+
+      stopifnot(nrow(self$cdist) == length(self$neo_ids),
+                ncol(self$cdist) == length(self$pid_ids))
+    },
+
+     # Combines correlations and distances into a long data frame (one row per NEO×PID            pair) with attached item types and PID domain labels.
+    compute_cordata_ = function() {
+      cordf <- tibble(
+        corrs   = as.vector(self$cormx),
+        dist01  = as.vector(self$cdist),
+        typeNEO = rep(self$NEO$type, times = length(self$pid_ids)),
+        typePID = rep(self$PID$type, each  = length(self$neo_ids)),
+        itemNEO = rep(self$NEO$itemID, times = length(self$pid_ids)),
+        itemPID = rep(self$PID$itemID, each  = length(self$neo_ids))
+      )
+
+      cordf <- cordf |>
+        mutate(traitPID = unname(trait_map[typePID]))
+
+      if (any(is.na(cordf$traitPID))) {
+        warning("Unmapped PID traits: ",
+                paste(sort(unique(cordf$typePID[is.na(cordf$traitPID)])), collapse = ", "))
+      }
+
+      stopifnot(nrow(cordf) == length(as.vector(self$cormx)))
+      stopifnot(nrow(cordf) == length(as.vector(self$cdist)))
+
+      self$cordata <- cordf
+      invisible(self)
+    }
+  )
+)
+```
+
+
+## stsb-TinyBERT-L4
+```{r stsb-TinyBERT-L4}
+a <- CrossEncoderAnalysis$new(
+        model_id = "stsb-TinyBERT-L4",
+        crossenc_path = "cross_encoder_similarities/cross-encoder_stsb-TinyBERT-L4.csv",
+        meta_path = "scales_items.csv",
+        scales_path = "scales_data.csv"
+      )
+a$fit_model()
+a$print_model()         # summary() in der Konsole
+a$plot()                # ggplot-Objekt
+tinyBERT_coef_tbl <- a$tidy_summary()
+tinyBERT_resid <- a$residuals("deviance")
+```
+A quasi-binomial regression of absolute item correlations on semantic distance, derived from the cross-encoder model stsb-TinyBERT-L4, showed a significant negative association. The standardized distance predictor was negatively related to correlation strength (β = –0.34, SE = 0.16, t = –2.17, p = .0388*), indicating that items further apart in semantic space tend to display lower correlations in the observed data.
+
+## stsb-distilroberta-base
+```{r stsb-distilroberta-base}
+a <- CrossEncoderAnalysis$new(
+        model_id = "stsb-distilroberta-base",
+        crossenc_path = "cross_encoder_similarities/cross-encoder_stsb-distilroberta-base.csv",
+        meta_path = "scales_items.csv",
+        scales_path = "scales_data.csv"
+      )
+a$fit_model()
+a$print_model() 
+a$plot()               
+distilrobertaBase_coef_tbl <- a$tidy_summary()
+distilrobertaBase_resid_dev <- a$residuals("deviance")
+```
+A quasi-binomial regression of absolute item correlations on semantic distance, derived from the cross-encoder model stsb-distilroberta-base, indicated a negative but non-significant association. The standardized distance predictor was not significantly related to correlation strength (β = –0.25, SE = 0.17, t = –1.49, p = .147), implying that greater semantic distance did not reliably predict lower correlations in the observed data.
+
+## stsb-roberta-base
+```{r stsb-roberta-base}
+a <- CrossEncoderAnalysis$new(
+        model_id = "stsb-roberta-base",
+        crossenc_path = "cross_encoder_similarities/cross-encoder_stsb-roberta-base.csv",
+        meta_path = "scales_items.csv",
+        scales_path = "scales_data.csv"
+      )
+a$fit_model()
+a$print_model() 
+a$plot()
+robertaBase_coef_tbl <- a$tidy_summary()
+robertaBase_resid_dev <- a$residuals("deviance")
+```
+A quasi-binomial regression of absolute item correlations on semantic distance, derived from the cross-encoder model stsb-roberta-base, revealed a significant negative association. The standardized distance predictor was negatively related to correlation strength (β = –0.42, SE = 0.13, t = –3.23, p = .003), indicating that items further apart in semantic space tend to show weaker correlations in the observed data.
+
+## stsb-roberta-large
+```{r stsb-roberta-large}
+a <- CrossEncoderAnalysis$new(
+        model_id = "stsb-roberta-large",
+        crossenc_path = "cross_encoder_similarities/cross-encoder_stsb-roberta-large.csv",
+        meta_path = "scales_items.csv",
+        scales_path = "scales_data.csv"
+      )
+a$fit_model()
+a$print_model() 
+a$plot()               
+robertaLarge_coef_tbl <- a$tidy_summary()
+robertaLarge_resid_dev <- a$residuals("deviance")
+```
+A quasi-binomial regression of absolute item correlations on semantic distance, estimated with the cross-encoder model stsb-roberta-large, showed a significant negative association. The standardized distance predictor was inversely related to correlation strength (β = –0.44, SE = 0.13, t = –3.44, p = .0018**), indicating that items more distant in semantic space tend to exhibit weaker correlations in the observed data.
+
+## ModernCE_base_sts
+```{r ModernCE_base_sts}
+a <- CrossEncoderAnalysis$new(
+        model_id = "ModernCE-base-sts",
+        crossenc_path = "cross_encoder_similarities/cross-encoder_ModernCE_base_sts.csv",
+        meta_path = "scales_items.csv",
+        scales_path = "scales_data.csv"
+      )
+a$fit_model()
+a$print_model() 
+a$plot()               
+ModernCEbase_coef_tbl <- a$tidy_summary()
+ModernCEbase_resid_dev <- a$residuals("deviance")
+```
+A quasi-binomial regression tested the association between absolute item correlations and semantic distance as estimated with the cross-encoder model ModernCE-base-sts. The standardized distance predictor showed a significant negative effect (β = –0.39, SE = 0.13, t = –2.97, p = .006**), indicating that items that are further apart in semantic space tend to display weaker correlations in the observed data.
+
+## ModernCE_large_sts
+```{r ModernCE_large_sts}
+a <- CrossEncoderAnalysis$new(
+        model_id = "ModernCE-large-sts",
+        crossenc_path = "cross_encoder_similarities/cross-encoder_ModernCE_large_sts.csv",
+        meta_path = "scales_items.csv",
+        scales_path = "scales_data.csv"
+      )
+a$fit_model()
+a$print_model() 
+a$plot()               
+ModernCElarge_coef_tbl <- a$tidy_summary()
+ModernCElarge_resid_dev <- a$residuals("deviance")
+```
+A quasi-binomial regression was conducted to examine the relationship between absolute item correlations and semantic distance estimated with the cross-encoder model ModernCE-large-sts. The standardized distance predictor had a significant negative effect (β = –0.49, SE = 0.14, t = –3.65, p = .001**), suggesting that items positioned further apart in semantic space tend to exhibit weaker correlations in the observed data.
+
+## EttinX-sts-m
+```{r EttinX-sts-m}
+a <- CrossEncoderAnalysis$new(
+        model_id = "EttinX-sts-m",
+        crossenc_path = "cross_encoder_similarities/cross-encoder_EttinX_sts_m.csv",
+        meta_path = "scales_items.csv",
+        scales_path = "scales_data.csv"
+      )
+a$fit_model()
+a$print_model() 
+a$plot()               
+EttinXstsM_coef_tbl <- a$tidy_summary()
+EttinXstsM_resid_dev <- a$residuals("deviance")
+```
+A quasi-binomial regression was conducted to examine the relationship between absolute item correlations and semantic distance estimated with the cross-encoder model EttinX-sts-m. The standardized distance predictor had a significant negative effect (β = –0.44, SE = 0.14, t = –3.122, p = .004**), indicating that items that are further apart in semantic space tend to display weaker correlations in the observed data.
+
+
+# MS Marco Models
+
+## MS MARCO MiniLM-L6-v2
+```{r ms-marco-MiniLM-L6-v2}
+a <- CrossEncoderAnalysis$new(
+        model_id = "ms-marco-MiniLM-L6-v2",
+        crossenc_path = "cross_encoder_similarities/cross-encoder_ms-marco-MiniLM-L6-v2.csv",
+        meta_path = "scales_items.csv",
+        scales_path = "scales_data.csv"
+      )
+a$fit_model()
+a$print_model() 
+a$plot()               
+msMarcoMiniLML6v2_coef_tbl <- a$tidy_summary()
+msMarcoMiniLML6v2_resid_dev <- a$residuals("deviance")
+```
+
+Using the MS MARCO Cross-Encoder (ms-marco-MiniLM-L6-v2), semantic distance did not significantly predict absolute item correlations (β = –0.08, SE = 0.16, t = –0.47, p = .646). This contrasts with the significant negative associations observed for other cross-encoder models. The discrepancy may reflect the fact that the MS MARCO model was trained for information retrieval and passage re-ranking rather than for capturing fine-grained semantic similarity. 
+
+# MS MARCO Electra Base
+```{r ms-marco-electra-base}
+a <- CrossEncoderAnalysis$new(
+        model_id = "ms-marco-electra-base",
+        crossenc_path = "cross_encoder_similarities/cross-encoder_ms-marco-electra-base.csv",
+        meta_path = "scales_items.csv",
+        scales_path = "scales_data.csv"
+      )
+a$fit_model()
+a$print_model() 
+a$plot()               
+msMarcoElectraBase_coef_tbl <- a$tidy_summary()
+msMarcoElectraBase_resid_dev <- a$residuals("deviance")
+```
+
+To examine whether the null effect was specific to a single MS MARCO model or characteristic of the model family, we additionally tested the MS MARCO Cross-Encoder ms-marco-electra-base. This model likewise showed no significant association between semantic distance and absolute item correlations (β = –0.09, SE = 0.16, t = –0.54, p = .595). Taken together, these findings suggest that pre-trained MS MARCO models are not well suited for estimating semantic similarity, as their training objectives were optimized for information retrieval and re-ranking rather than fine-grained semantic comparisons.
+
+# MS MARCO MiniLM-L6-en-de-v1
+```{r msmarco-MiniLM-L6-en-de-v1}
+a <- CrossEncoderAnalysis$new(
+        model_id = "ms-marco-MiniLM-L6-en-de-v1",
+        crossenc_path = "cross_encoder_similarities/cross-encoder_msmarco-MiniLM-L6-en-de-v1.csv",
+        meta_path = "scales_items.csv",
+        scales_path = "scales_data.csv"
+      )
+a$fit_model()
+a$print_model() 
+a$plot()               
+msMarcoMiniLML6enDeV1_coef_tbl <- a$tidy_summary()
+msMarcoMiniLML6enDeV1_resid_dev <- a$residuals("deviance")
+```
+
+In contrast to the other MS MARCO models, the MS MARCO MiniLM-L6-en-de-v1 Cross-Encoder, which was specifically trained for German retrieval tasks, yielded a significant negative effect of semantic distance on absolute item correlations (β = –0.37, SE = 0.11, t = –3.30, p = .003). This finding suggests that, although general MS MARCO models appear unsuited for fine-grained semantic similarity estimation, language-specific adaptations can capture semantic relations more effectively.
+
+
+```{r cohere rerank-multilingual-v3}
+a <- CrossEncoderAnalysis$new(
+        model_id = "rerank-multilingual-v3",
+        crossenc_path = "cross_encoder_similarities/cross-encoder_rerank-multilingual-v3.csv",
+        meta_path = "scales_items.csv",
+        scales_path = "scales_data.csv"
+      )
+a$fit_model()
+a$print_model() 
+a$plot()               
+rerankmultilingualv3_coef_tbl <- a$tidy_summary()
+rerankmultilingualv3_resid_dev <- a$residuals("deviance")
+```
+
+A quasi-binomial regression was conducted to examine whether standardized semantic distance predicted absolute item correlations. The analysis revealed a significant negative effect of distance (β = –0.45, SE = 0.13, t = –3.52, p = .001), indicating that items positioned further apart in semantic space tended to exhibit weaker correlations in the observed data.
