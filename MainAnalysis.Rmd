@@ -5,6 +5,8 @@ date: "2025-08-27"
 ---
 # Cross Encoder Comparison
 
+To evaluate whether semantic similarity, as estimated by cross-encoder models, predicts observed item correlations, we fitted quasi-binomial regression models for each cross-encoder. In these models, absolute item correlations were regressed on standardized semantic distance derived from the respective cross-encoder. A negative regression coefficient indicates that items further apart in semantic space tend to exhibit weaker correlations in the observed data.
+
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 
@@ -67,15 +69,12 @@ scale_scores_by_model <- function(df,
 
   # Modell-Familien erkennen
   is_ms_like   <- grepl("(?i)ms-?marco|mmarco|electra|en-?de", model_id)
-  is_stsb_like <- grepl("(?i)stsb", model_id)
 
   if (mode == "auto") {
     if (is_in_01(s)) {
-      mode <- "prob"             # bereits 0..1 -> NICHT min-maxen, NICHT sigmoidieren
+      mode <- "prob"             # already 0..1
     } else if (is_ms_like) {
-      mode <- "logit"            # MS MARCO typisch -> Logits -> Sigmoid
-    } else if (is_stsb_like) {
-      mode <- "minmax"           # STSb: unklare Skala → Fallback (siehe Hinweis unten)
+      mode <- "logit"            # MS MARCO typical -> Logits -> Sigmoid
     } else {
       mode <- "minmax"
     }
@@ -83,7 +82,7 @@ scale_scores_by_model <- function(df,
 
   sim01 <- switch(
     mode,
-    "prob"   = clamp01(s),           # schon 0..1
+    "prob"   = clamp01(s),           # already 0..1
     "logit"  = clamp01(plogis(s)),   # Logits → 0..1
     "minmax" = {
       rng <- range(s, na.rm = TRUE)
@@ -219,7 +218,7 @@ CrossEncoderAnalysis <- R6::R6Class(
 
     # -------- intern Steps ------------
     
-    # Collect and order the valid NEO/PID item IDs from the cross-encoder data and               scales_data, and prepares their metadata.
+    # Collect and order the valid NEO/PID item IDs from the cross-encoder data and scales_data, and prepares their metadata.
     prep_ids_ = function() {
       self$pid_ids <- intersect(unique(self$crossenc$itemPID), names(self$scales_data))
       self$neo_ids <- intersect(unique(self$crossenc$itemNEO), names(self$scales_data))
@@ -239,7 +238,7 @@ CrossEncoderAnalysis <- R6::R6Class(
       stopifnot(all(self$pid_ids %in% names(self$scales_data)))
     },
 
-    # Builds numeric matrices for NEO and PID item responses, computes the NEO×PID               correlation matrix, and aligns the cross-encoder distance matrix.
+    # Builds numeric matrices for NEO and PID item responses, computes the NEO×PID, correlation matrix, and aligns the cross-encoder distance matrix.
     build_matrices_ = function() {
       neo_cols <- self$neo_ids
       pid_cols <- self$pid_ids
@@ -302,6 +301,7 @@ CrossEncoderAnalysis <- R6::R6Class(
 )
 ```
 
+# STS Models
 
 ## stsb-TinyBERT-L4
 ```{r stsb-TinyBERT-L4}
@@ -312,10 +312,13 @@ a <- CrossEncoderAnalysis$new(
         scales_path = "scales_data.csv"
       )
 a$fit_model()
-a$print_model()         # summary() in der Konsole
-a$plot()                # ggplot-Objekt
+a$print_model()         
+              
 tinyBERT_coef_tbl <- a$tidy_summary()
 tinyBERT_resid <- a$residuals("deviance")
+
+plot <- a$plot()
+ggsave("plots/stsb-TinyBERT-L4.jpg", plot = plot, width = 10, height = 6, dpi = 300)
 ```
 A quasi-binomial regression of absolute item correlations on semantic distance, derived from the cross-encoder model stsb-TinyBERT-L4, showed a significant negative association. The standardized distance predictor was negatively related to correlation strength (β = –0.34, SE = 0.16, t = –2.17, p = .0388*), indicating that items further apart in semantic space tend to display lower correlations in the observed data.
 
@@ -329,9 +332,12 @@ a <- CrossEncoderAnalysis$new(
       )
 a$fit_model()
 a$print_model() 
-a$plot()               
+             
 distilrobertaBase_coef_tbl <- a$tidy_summary()
 distilrobertaBase_resid_dev <- a$residuals("deviance")
+
+plot <- a$plot()
+ggsave("plots/stsb-distilroberta-base.jpg", plot = plot, width = 10, height = 6, dpi = 300)
 ```
 A quasi-binomial regression of absolute item correlations on semantic distance, derived from the cross-encoder model stsb-distilroberta-base, indicated a negative but non-significant association. The standardized distance predictor was not significantly related to correlation strength (β = –0.25, SE = 0.17, t = –1.49, p = .147), implying that greater semantic distance did not reliably predict lower correlations in the observed data.
 
@@ -345,9 +351,12 @@ a <- CrossEncoderAnalysis$new(
       )
 a$fit_model()
 a$print_model() 
-a$plot()
+
 robertaBase_coef_tbl <- a$tidy_summary()
 robertaBase_resid_dev <- a$residuals("deviance")
+
+plot <- a$plot()
+ggsave("plots/stsb-roberta-base.jpg", plot = plot, width = 10, height = 6, dpi = 300)
 ```
 A quasi-binomial regression of absolute item correlations on semantic distance, derived from the cross-encoder model stsb-roberta-base, revealed a significant negative association. The standardized distance predictor was negatively related to correlation strength (β = –0.42, SE = 0.13, t = –3.23, p = .003), indicating that items further apart in semantic space tend to show weaker correlations in the observed data.
 
@@ -361,11 +370,16 @@ a <- CrossEncoderAnalysis$new(
       )
 a$fit_model()
 a$print_model() 
-a$plot()               
+             
 robertaLarge_coef_tbl <- a$tidy_summary()
 robertaLarge_resid_dev <- a$residuals("deviance")
+
+plot <- a$plot()
+ggsave("plots/stsb-roberta-large.jpg", plot = plot, width = 10, height = 6, dpi = 300)
 ```
 A quasi-binomial regression of absolute item correlations on semantic distance, estimated with the cross-encoder model stsb-roberta-large, showed a significant negative association. The standardized distance predictor was inversely related to correlation strength (β = –0.44, SE = 0.13, t = –3.44, p = .0018**), indicating that items more distant in semantic space tend to exhibit weaker correlations in the observed data.
+
+# Alternative STS Models
 
 ## ModernCE_base_sts
 ```{r ModernCE_base_sts}
@@ -377,9 +391,12 @@ a <- CrossEncoderAnalysis$new(
       )
 a$fit_model()
 a$print_model() 
-a$plot()               
+              
 ModernCEbase_coef_tbl <- a$tidy_summary()
 ModernCEbase_resid_dev <- a$residuals("deviance")
+
+plot <- a$plot()
+ggsave("plots/modernCE_base.jpg", plot = plot, width = 10, height = 6, dpi = 300)
 ```
 A quasi-binomial regression tested the association between absolute item correlations and semantic distance as estimated with the cross-encoder model ModernCE-base-sts. The standardized distance predictor showed a significant negative effect (β = –0.39, SE = 0.13, t = –2.97, p = .006**), indicating that items that are further apart in semantic space tend to display weaker correlations in the observed data.
 
@@ -393,9 +410,12 @@ a <- CrossEncoderAnalysis$new(
       )
 a$fit_model()
 a$print_model() 
-a$plot()               
+              
 ModernCElarge_coef_tbl <- a$tidy_summary()
 ModernCElarge_resid_dev <- a$residuals("deviance")
+
+plot <- a$plot()
+ggsave("plots/modernCE_large.jpg", plot = plot, width = 10, height = 6, dpi = 300)
 ```
 A quasi-binomial regression was conducted to examine the relationship between absolute item correlations and semantic distance estimated with the cross-encoder model ModernCE-large-sts. The standardized distance predictor had a significant negative effect (β = –0.49, SE = 0.14, t = –3.65, p = .001**), suggesting that items positioned further apart in semantic space tend to exhibit weaker correlations in the observed data.
 
@@ -409,9 +429,12 @@ a <- CrossEncoderAnalysis$new(
       )
 a$fit_model()
 a$print_model() 
-a$plot()               
+               
 EttinXstsM_coef_tbl <- a$tidy_summary()
 EttinXstsM_resid_dev <- a$residuals("deviance")
+
+plot <- a$plot()
+ggsave("plots/EttinX-sts-m.jpg", plot = plot, width = 10, height = 6, dpi = 300)
 ```
 A quasi-binomial regression was conducted to examine the relationship between absolute item correlations and semantic distance estimated with the cross-encoder model EttinX-sts-m. The standardized distance predictor had a significant negative effect (β = –0.44, SE = 0.14, t = –3.122, p = .004**), indicating that items that are further apart in semantic space tend to display weaker correlations in the observed data.
 
@@ -428,9 +451,12 @@ a <- CrossEncoderAnalysis$new(
       )
 a$fit_model()
 a$print_model() 
-a$plot()               
+              
 msMarcoMiniLML6v2_coef_tbl <- a$tidy_summary()
 msMarcoMiniLML6v2_resid_dev <- a$residuals("deviance")
+
+plot <- a$plot()
+ggsave("plots/ms-marco-MiniLM-L6-v2.jpg", plot = plot, width = 10, height = 6, dpi = 300)
 ```
 
 Using the MS MARCO Cross-Encoder (ms-marco-MiniLM-L6-v2), semantic distance did not significantly predict absolute item correlations (β = –0.08, SE = 0.16, t = –0.47, p = .646). This contrasts with the significant negative associations observed for other cross-encoder models. The discrepancy may reflect the fact that the MS MARCO model was trained for information retrieval and passage re-ranking rather than for capturing fine-grained semantic similarity. 
@@ -445,9 +471,12 @@ a <- CrossEncoderAnalysis$new(
       )
 a$fit_model()
 a$print_model() 
-a$plot()               
+          
 msMarcoElectraBase_coef_tbl <- a$tidy_summary()
 msMarcoElectraBase_resid_dev <- a$residuals("deviance")
+
+plot <- a$plot()  
+ggsave("plots/ms-marco-electra-base.jpg", plot = plot, width = 10, height = 6, dpi = 300)
 ```
 
 To examine whether the null effect was specific to a single MS MARCO model or characteristic of the model family, we additionally tested the MS MARCO Cross-Encoder ms-marco-electra-base. This model likewise showed no significant association between semantic distance and absolute item correlations (β = –0.09, SE = 0.16, t = –0.54, p = .595). Taken together, these findings suggest that pre-trained MS MARCO models are not well suited for estimating semantic similarity, as their training objectives were optimized for information retrieval and re-ranking rather than fine-grained semantic comparisons.
@@ -462,14 +491,17 @@ a <- CrossEncoderAnalysis$new(
       )
 a$fit_model()
 a$print_model() 
-a$plot()               
+             
 msMarcoMiniLML6enDeV1_coef_tbl <- a$tidy_summary()
 msMarcoMiniLML6enDeV1_resid_dev <- a$residuals("deviance")
+
+plot <- a$plot()  
+ggsave("plots/ms-marco-MiniLM-L6-en-de-v1.jpg", plot = plot, width = 10, height = 6, dpi = 300)
 ```
 
 In contrast to the other MS MARCO models, the MS MARCO MiniLM-L6-en-de-v1 Cross-Encoder, which was specifically trained for German retrieval tasks, yielded a significant negative effect of semantic distance on absolute item correlations (β = –0.37, SE = 0.11, t = –3.30, p = .003). This finding suggests that, although general MS MARCO models appear unsuited for fine-grained semantic similarity estimation, language-specific adaptations can capture semantic relations more effectively.
 
-
+# Cohere rerank-multilingual-v3
 ```{r cohere rerank-multilingual-v3}
 a <- CrossEncoderAnalysis$new(
         model_id = "rerank-multilingual-v3",
@@ -479,9 +511,65 @@ a <- CrossEncoderAnalysis$new(
       )
 a$fit_model()
 a$print_model() 
-a$plot()               
+
 rerankmultilingualv3_coef_tbl <- a$tidy_summary()
 rerankmultilingualv3_resid_dev <- a$residuals("deviance")
+
+plot <- a$plot()
+ggsave("plots/rerank-multilingual-v3.jpg", plot = plot, width = 10, height = 6, dpi = 300)
 ```
 
 A quasi-binomial regression was conducted to examine whether standardized semantic distance predicted absolute item correlations. The analysis revealed a significant negative effect of distance (β = –0.45, SE = 0.13, t = –3.52, p = .001), indicating that items positioned further apart in semantic space tended to exhibit weaker correlations in the observed data.
+
+# Additional Plot
+```{r, plot}
+library(ggplot2)
+
+# Residual-Type "deviance"
+resid_type <- "deviance"
+
+# model list
+models <- list(
+  "stsb-TinyBERT-L4"           = tinyBERT_resid,
+  "stsb-distilroberta-base"    = distilrobertaBase_resid_dev,
+  "stsb-roberta-base"          = robertaBase_resid_dev,
+  "stsb-roberta-large"         = robertaLarge_resid_dev,
+  "ModernCE-base-sts"          = ModernCEbase_resid_dev,
+  "ModernCE-large-sts"         = ModernCElarge_resid_dev,
+  "EttinX-sts-m"               = EttinXstsM_resid_dev,
+  "ms-marco-MiniLM-L6-v2"      = msMarcoMiniLML6v2_resid_dev,
+  "ms-marco-electra-base"      = msMarcoElectraBase_resid_dev,
+  "msmarco-MiniLM-L6-en-de-v1" = msMarcoMiniLML6enDeV1_resid_dev,
+  "cohere-rerank-multilingual" = rerankmultilingualv3_resid_dev
+)
+
+# create dataframe
+res_df <- do.call(rbind, lapply(names(models), function(nm) {
+  r <- models[[nm]]
+  data.frame(model = nm, resid = as.numeric(r), stringsAsFactors = FALSE)
+}))
+
+# valid values 
+res_df <- subset(res_df, is.finite(resid))
+res_df$model <- factor(res_df$model, levels = names(models))
+
+# boxplots
+p <- ggplot(res_df, aes(x = "", y = resid, fill = model)) +
+  geom_hline(yintercept = 0, linewidth = 0.2) +
+  geom_boxplot(outlier.alpha = 0.4, width = 0.6, position = position_dodge(width = 0.8)) +
+  labs(
+    title = sprintf("Model comparison of residuals (%s)", resid_type),
+    x = NULL,
+    y = "Residuals",
+    fill = "Models"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank(),
+    legend.position = "right"
+  )
+
+# save
+ggsave("plots/all_models_boxplots.jpg", plot = p, width = 10, height = 6, dpi = 300)
+```
