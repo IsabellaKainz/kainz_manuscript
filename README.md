@@ -1,46 +1,41 @@
 # Cross-Encoder Comparison
 
-Dieses Projekt vergleicht verschiedene Cross-Encoder-Modelle zur Bewertung semantischer Ähnlichkeiten in Textdaten. Ziel ist es, anhand von Skalen- und Item-Daten (z. B. NEO und PID-5 Items) die Vorhersagegüte unterschiedlicher Modellarchitekturen zu analysieren und zu vergleichen.
+This project investigates the application of cross-encoder language models for evaluating semantic similarity between items from established personality questionnaires, specifically the NEO-FFI and the PID-5. The overarching aim is to examine whether semantic similarity derived from large language models can help explain empirical item correlations and thereby provide insights into the construct validity and structural overlap of personality scale.
 
-## Projektstruktur
+## Project Structure
 
-- **`cross_encoder.ipynb`** – Jupyter-Notebook mit der Implementierung der Modelle.
-- **`cross_encoder_comparison.Rmd`** – RMarkdown-Dokument für Analysen und Visualisierungen.
-- **`scales_data.csv`** – Rohdaten der Skalen, auf denen die Modelle evaluiert werden.
-- **`scales_items.csv`** – Metadaten zu den einzelnen Items der Skalen.
-- **`cross-encoder_*.csv`** – Ergebnisdateien der Modellvorhersagen für unterschiedliche Cross Encoder Modelle
+- cross_encoder.ipynb – Jupyter Notebook with model implementation.
+- cross_encoder_comparison.Rmd – RMarkdown document for analyses and visualizations.
+- scales_data.csv – Raw scale data used for evaluation.
+- scales_items.csv – Metadata for individual scale items.
+- cross-encoder_*.csv – Output files containing model predictions for each cross-encoder.
 
-## Verwendete Modelle
+## Models Used
 
-Die Evaluation umfasst folgende vortrainierte Cross-Encoder:
+The evaluation covers the following pre-trained cross-encoder models:
 
-1. STS (Semantic Textual Similarity) – Regression
-Trainiert auf STS-Benchmark:
+1. STS (Semantic Textual Similarity) Models
 - stsb-roberta-large
 - stsb-roberta-base
 - stsb-distilroberta-base
 - stsb-TinyBERT-L4
 
-2. MS MARCO (Reranking) – Logit → Sigmoid
+2. Alternative STS Models
+- ModernCE-base-sts
+- ModernCE-large-sts
+- EttinX-sts-m
+
+3. MS MARCO models
 - ms-marco-MiniLM-L6-v2
-- ms-marco-MiniLM-L12-v2
-- mmarco-mMiniLMv2-L12-H384-v1 (multilingual)
+- ms-marco-electra-base
 - msmarco-MiniLM-L6-en-de-v1
-- cross-electra-ms-marco-german-uncased
 
-3. NLI (Natural Language Inference) – Entailment-Score
-- nli-deberta-v3-base
-- nli-distilroberta-base
-
-4. QQP (Quora Question Pairs) – Duplicate Probability
-- quora-roberta-large
-
-5. BGE Reranker
-- bge-reranker-base
+4. Multilingual Reranker
+- cohere rerank-multilingual-v3.0
 
 
-## Voraussetzungen
+## Requirements
 
 - **Python 3.9+**
-- **R** (für RMarkdown-Analysen)
+- **R** 
 
