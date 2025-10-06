@@ -414,6 +414,9 @@ a$print_model()
 ModernCElarge_coef_tbl <- a$tidy_summary()
 ModernCElarge_resid_dev <- a$residuals("deviance")
 
+library(readr)
+write_csv(a$cordata, "cordata.csv")
+
 plot <- a$plot()
 ggsave("plots/modernCE_large.jpg", plot = plot, width = 10, height = 6, dpi = 300)
 ```
