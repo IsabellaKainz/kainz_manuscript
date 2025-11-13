@@ -8,8 +8,6 @@ venv/
 __pypackages__/
 __pycache__/
 
-functions.py
-preprocessing.ipynb
 test.Rmd
 datasets/
 
