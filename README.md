@@ -5,10 +5,11 @@ This project investigates the application of cross-encoder language models for e
 ## Project Structure
 
 - cross_encoder.ipynb – Jupyter Notebook with model implementation.
-- cross_encoder_comparison.Rmd – RMarkdown document for analyses and visualizations.
+- dataset_exploration.ipynb – Jupyter Notebook for analyses and visualizations.
+- MainAnalysis.Rmd - Main Analysis 
 - scales_data.csv – Raw scale data used for evaluation.
 - scales_items.csv – Metadata for individual scale items.
-- cross-encoder_*.csv – Output files containing model predictions for each cross-encoder.
+- df_*.csv – Output files containing model predictions for each cross-encoder.
 
 ## Models Used
 
@@ -29,6 +30,7 @@ The evaluation covers the following pre-trained cross-encoder models:
 - ms-marco-MiniLM-L6-v2
 - ms-marco-electra-base
 - msmarco-MiniLM-L6-en-de-v1
+- msmarco-MiniLM-L12-en-de-v1
 
 4. Multilingual Reranker
 - cohere rerank-multilingual-v3.0
