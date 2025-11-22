@@ -1,5 +1,5 @@
 ---
-title: "NewAnalysis.Rmd"
+title: "MainAnalysis.Rmd"
 output: html_document
 date: "2025-11-15"
 ---
@@ -106,7 +106,7 @@ results_ettinx <- fit_model("cross_encoder_data/df_ettinx.csv")
 results_miniLM_L6 <- fit_model("cross_encoder_data/df_miniLM_L6_v2.csv")
 results_electra <- fit_model("cross_encoder_data/df_electra.csv")
 results_miniLM_L6_de <- fit_model("cross_encoder_data/df_miniLM_L6_en_de.csv")
-
+results_miniLM_L12_de <- fit_model("cross_encoder_data/df_miniLM_L12_en_de.csv")
 results_rerank <- fit_model("cross_encoder_data/df_rerank_multilingual_v3.csv")
 
 
@@ -121,6 +121,7 @@ model_stats <- rbind(
   extract_model_info(results_miniLM_L6,         "MiniLM-L6 v2"),
   extract_model_info(results_electra,           "ELECTRA"),
   extract_model_info(results_miniLM_L6_de,      "MiniLM-L6 de-en"),
+  extract_model_info(results_miniLM_L12_de,     "MiniLM-L12 de-en"),
   extract_model_info(results_rerank,            "Rerank Multilingual v3")
 )
 
