@@ -151,7 +151,7 @@ def preprocessing_en(path_items_csv="scales_items.csv", path_data_csv="scales_da
     return pairs, text_pairs, df_data
 
 
-def create_dataframe(pairs, similarities, df_data):
+def create_dataframe_en(pairs, similarities, df_data):
     """
     Build result DataFrame from pairs, similarities, and response data.
     """
