@@ -1,0 +1,109 @@
+---
+title: "AdditionalAnalysis"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+
+library(dplyr)
+
+# model fit function
+fit_model <- function(path) {
+  df <- readr::read_csv(path)
+
+  df_prepped <- df |>
+    dplyr::group_by(neo_trait, pid_domain, .drop = FALSE) |>
+    dplyr::summarize(
+      corr = mean(correlation, na.rm = TRUE),
+      sim  = mean(similarity_crossencoder, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      dist = 1 - sim,                   # calculate semantic distance
+      dist_z = as.numeric(scale(dist)), # z-standardization
+      corr_abs = abs(corr) # absolute
+    )
+
+  mod <- glm(corr_abs ~ dist_z, data = df_prepped, family = quasibinomial())
+  return(mod)
+}
+
+# Extract model info function
+extract_model_info <- function(model, name) {
+  coef_table <- summary(model)$coefficients
+  
+  data.frame(
+    model      = name,
+    estimate   = coef_table["dist_z", "Estimate"],
+    std_error  = coef_table["dist_z", "Std. Error"],
+    t_value    = coef_table["dist_z", "t value"],
+    p_value    = coef_table["dist_z", "Pr(>|t|)"],
+    pseudo_r2  = 1 - summary(model)$deviance / summary(model)$null.deviance
+  )
+}
+
+# Plot Function
+plot_model <- function(path, model, model_name = "Modell") {
+  
+  df <- readr::read_csv(path)
+
+  df_prepped <- df |>
+    dplyr::group_by(neo_trait, pid_domain, .drop = FALSE) |>
+    dplyr::summarize(
+      corr = mean(correlation, na.rm = TRUE),
+      sim  = mean(similarity_crossencoder, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      dist = 1 - sim,
+      dist_z = as.numeric(scale(dist)),
+      corr_abs = pmin(pmax(abs(corr), 1e-6), 1 - 1e-6),  # wichtig für quasibinomial
+      pred = predict(model, newdata = cur_data(), type = "response")
+    )
+
+  library(ggplot2)
+  library(viridis)
+
+  ggplot(df_prepped, aes(x = dist_z, y = corr_abs)) +
+    geom_point(aes(color = neo_trait, shape = pid_domain), size = 3.5, alpha = 0.8) +
+    geom_line(aes(y = pred), color = "darkgrey", size = 1.1) +
+    geom_smooth(
+      method = "glm",
+      method.args = list(family = "quasibinomial"),
+      se = TRUE,
+      alpha = 0.2,
+      color = "black"
+    ) +
+    scale_color_viridis_d() +
+    labs(
+      title = paste0("Vorhersage durch ", model_name),
+      x = "Semantische Distanz (z-standardisiert)",
+      y = "Absolute Antwort-Korrelation",
+      color = "NEO-Trait",
+      shape = "PID-Trait"
+    ) +
+    theme_classic()
+}
+
+
+
+```
+
+```{r results, include=TRUE}
+
+results_miniLM_L6 <- fit_model("cross_encoder_data/df_miniLM_L6_v2.csv")
+results_miniLM_L6_en <- fit_model("cross_encoder_data/en_df_miniLM_L6_v2.csv")
+results_miniLM_L6_bi <- fit_model("bi_encoder_data/df_MiniLM_L6_v2_biencoder.csv")
+results_miniLM_L6_bi_en <- fit_model("bi_encoder_data/en_df_MiniLM_L6_v2_biencoder.csv")
+
+
+model_stats <- rbind(
+  extract_model_info(results_miniLM_L6,      "MiniLM-L6 Cross Encoder with german items"),
+  extract_model_info(results_miniLM_L6_en,      "MiniLM-L6 Cross Encoder with english items"),
+  extract_model_info(results_miniLM_L6_bi,      "MiniLM-L6 Bi Encoder with german items"),
+  extract_model_info(results_miniLM_L6_bi_en,      "MiniLM-L6 Bi Encoder with english items")
+
+)
+
+print(model_stats)
+```
