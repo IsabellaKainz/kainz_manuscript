@@ -8,7 +8,7 @@ output: html_document
 library(dplyr)
 
 # model fit function
-fit_model <- function(path) {
+fit_cross_model <- function(path) {
   df <- readr::read_csv(path)
 
   df_prepped <- df |>
@@ -16,6 +16,27 @@ fit_model <- function(path) {
     dplyr::summarize(
       corr = mean(correlation, na.rm = TRUE),
       sim  = mean(similarity_crossencoder, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      dist = 1 - sim,                   # calculate semantic distance
+      dist_z = as.numeric(scale(dist)), # z-standardization
+      corr_abs = abs(corr) # absolute
+    )
+
+  mod <- glm(corr_abs ~ dist_z, data = df_prepped, family = quasibinomial())
+  return(mod)
+}
+
+# model fit function bi encoder
+fit_bi_model <- function(path) {
+  df <- readr::read_csv(path)
+
+  df_prepped <- df |>
+    dplyr::group_by(neo_trait, pid_domain, .drop = FALSE) |>
+    dplyr::summarize(
+      corr = mean(correlation, na.rm = TRUE),
+      sim  = mean(similarity_biencoder, na.rm = TRUE),
       .groups = "drop"
     ) |>
     dplyr::mutate(
@@ -91,10 +112,10 @@ plot_model <- function(path, model, model_name = "Modell") {
 
 ```{r results, include=TRUE}
 
-results_miniLM_L6 <- fit_model("cross_encoder_data/df_miniLM_L6_v2.csv")
-results_miniLM_L6_en <- fit_model("cross_encoder_data/en_df_miniLM_L6_v2.csv")
-results_miniLM_L6_bi <- fit_model("bi_encoder_data/df_MiniLM_L6_v2_biencoder.csv")
-results_miniLM_L6_bi_en <- fit_model("bi_encoder_data/en_df_MiniLM_L6_v2_biencoder.csv")
+results_miniLM_L6 <- fit_cross_model("cross_encoder_data/df_miniLM_L6_v2.csv")
+results_miniLM_L6_en <- fit_cross_model("cross_encoder_data/en_df_miniLM_L6_v2.csv")
+results_miniLM_L6_bi <- fit_bi_model("bi_encoder_data/df_MiniLM_L6_v2_biencoder.csv")
+results_miniLM_L6_bi_en <- fit_bi_model("bi_encoder_data/en_df_MiniLM_L6_v2_biencoder.csv")
 
 
 model_stats <- rbind(
