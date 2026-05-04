@@ -1,0 +1,223 @@
+---
+title: "Code review"
+author: "Roberto Viviani"
+date: "2026-05-04"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Review of cross_encoder.ipynb
+
+Critical: MS MARCO models are asymmetric IR re-rankers, not STS scorers
+
+  The four cells using ms-marco-MiniLM-L6-v2, ms-marco-electra-base, msmarco-MiniLM-L6-en-de-v1, and msmarco-MiniLM-L12-en-de-v1 are
+  conceptually misapplied. These models were trained as query→passage relevance rankers (information retrieval), not as symmetric
+  sentence similarity scorers. When given two equivalent questionnaire items as input, neither is a "query" nor a "passage" — the model
+  is operating outside its training distribution and the output does not reflect semantic similarity in any meaningful sense.
+
+  The bimodal score distributions reported for the msmarco-MiniLM multilingual models (many near 0, occasional spikes near 0.95) are
+  consistent with a binary relevance classifier misfiring rather than graded similarity. Downstream GLMs using those scores as predictors   will yield artefactual results for these four models.
+
+  Fix: Replace with multilingual cross-encoders that were fine-tuned on STS benchmarks (e.g., cross-encoder/stsb-roberta-base already in
+  use, or multilingual STS models), or explicitly exclude these columns from the psychometric analysis.
+
+  ---
+  Critical: Cohere cell references files that do not exist
+
+  The Cohere reranking cell reads from scales_items_neo.csv and scales_items_pid.csv, but neither file exists — the repository has only
+  scales_items.csv. This cell will always fail with FileNotFoundError.
+
+  Fix: Replace those two read_csv calls with reads from scales_items.csv filtered by scaleID == "NEO" and scaleID == "PID", consistent
+  with how functions.py and every other notebook cell works.
+
+  ---
+  Minor: Unused combinations import
+
+  from itertools import combinations, product — combinations is imported but unused. The correct product is what's actually called in
+  preprocessing(), so the pairing logic is fine. The import is likely a leftover from an earlier approach; no action needed beyond
+  cleanup.
+
+  ---
+  The STS-trained models (stsb-, ModernCE-, EttinX-*) and the bi-encoder are being used correctly. The pairing logic producing all 2160
+  NEO×PID pairs is correct.
+  
+## Review of cross_encoder.ipynb
+
+The MS MARCO models carry the same correctness issue as the German notebook
+
+  Cells 783bc7ff, 7cd6a199, cbb8f0c1, and bd1ade12 pass symmetric item pairs to asymmetric query/document relevance rankers. The score
+  distributions in the outputs make this unmistakable:
+
+  ┌─────────────────────────────┬────────┬────────┐
+  │            Model            │  mean  │  max   │
+  ├─────────────────────────────┼────────┼────────┤
+  │ ms-marco-MiniLM-L6-v2       │ 0.0028 │ 0.876  │
+  ├─────────────────────────────┼────────┼────────┤
+  │ ms-marco-electra-base       │ 0.0037 │ 0.814  │
+  ├─────────────────────────────┼────────┼────────┤
+  │ msmarco-MiniLM-L6-en-de-v1  │ 0.0341 │ 0.9996 │
+  ├─────────────────────────────┼────────┼────────┤
+  │ msmarco-MiniLM-L12-en-de-v1 │ 0.0306 │ 0.9992 │
+  └─────────────────────────────┴────────┴────────┘
+
+  Nearly all 2160 scores cluster near zero with rare extreme spikes — a binary relevance classifier misfiring, not graded semantic
+  similarity. The STS models in the same notebook (TinyBERT, DistilRoBERTa, RoBERTa, ModernCE, EttinX) all produce plausible continuous
+  distributions with means in the 0.09–0.29 range. The contrast confirms the MS MARCO output is not measuring what is intended.
+
+  ---
+  Cohere cell is correct in this notebook
+
+  Unlike the German notebook where the Cohere cell read from non-existent scales_items_neo.csv / scales_items_pid.csv, cell 7567992c here   correctly reads from scales_items.csv and filters by scaleID. The iloc[r.index] lookup is safe because .iloc is positional and docs
+  was built by iterating pid_items in the same order.
+
+  ---
+  Minor: stale path in a print string
+
+  Cell af546a0a:
+  print("Results saved in 'cross_encoder_similarities/en_cross-encoder_rerank-multilingual-v3.csv'")
+  The actual to_csv target is cross_encoder_data/... — the print message has a wrong directory name. Cosmetic, but misleading if you scan   output to confirm where data landed.
+
+  ---
+  Everything else is correct
+
+  - preprocessing_en / create_dataframe_en produce English text pairs and the correct 2160-row output, as confirmed by the cell outputs.
+  - All STS-trained cross-encoders use model.predict(text_pairs) correctly.
+  - create_df_rerank correctly assembles the Cohere output with item metadata and correlations.
+
+## Review of bi_encoders.ipynb
+
+
+  Critical: English cell overwrites the German output file
+
+  Cell 8b72901b (English bi-encoder) saves the intermediate result (no correlation column yet) with:
+
+  results.to_csv("bi_encoder_data/df_MiniLM_L6_v2_biencoder.csv", index=False)
+
+  This is the same filename as the finalized German output written in cell 88b8da24. Run top-to-bottom, the final state on disk is:
+
+  ┌──────────────────────────────────────────────────┬──────────────────────────────────────────┐
+  │                       File                       │                 Contents                 │
+  ├──────────────────────────────────────────────────┼──────────────────────────────────────────┤
+  │ bi_encoder_data/df_MiniLM_L6_v2_biencoder.csv    │ English data, no correlation column      │
+  ├──────────────────────────────────────────────────┼──────────────────────────────────────────┤
+  │ bi_encoder_data/en_df_MiniLM_L6_v2_biencoder.csv │ English data, with correlation (correct) │
+  └──────────────────────────────────────────────────┴──────────────────────────────────────────┘
+
+  The German file with correlations is silently gone. The diagnostic cell 97b69548 then loads from the corrupted German file and reports
+  English bi-encoder statistics under the German label.
+
+  Fix: change the intermediate save in cell 8b72901b to en_df_MiniLM_L6_v2_biencoder.csv, or simply remove it — cell 3404308c already
+  saves the correct final English file.
+
+  ---
+  Minor: English embeddings saved to root, not to bi_encoder_data/embeddings/
+
+  Cell 8b72901b saves:
+  np.save("en_embeddings_neo.npy", neo_embeddings)
+  np.save("en_embeddings_pid.npy", pid_embeddings)
+
+  The German cell saves to bi_encoder_data/embeddings/embeddings_neo.npy. The English embeddings land in the project root,
+  inconsistently. Not a correctness issue for the similarity scores (they're loaded from the same paths immediately after), but they're
+  left scattered in the root directory.
+
+  ---
+  Correct: index alignment in the nested loop
+
+  After reset_index(drop=True), iterrows() yields integer labels 0…59 and 0…35, which are identical to positional indices into
+  neo_embeddings and pid_embeddings. So cosine_similarity(neo_embeddings[i], pid_embeddings[j]) correctly pairs each embedding with its
+  row. Had reset_index been omitted and the NEO rows happened to sit at non-zero positions in the original CSV, this would silently
+  produce wrong pairings — but the reset makes it safe.
+
+  ---
+  Correct: cosine similarity implementation
+
+  The manual dot(a, b) / (|a| * |b|) is mathematically equivalent to computing the dot product of L2-normalized vectors. The result is
+  identical to what normalize_embeddings=True + dot product would give. No issue here.
+
+  ---
+  Summary: one real data-integrity bug (English cell clobbers German CSV), one cosmetic inconsistency (embedding save path). Everything else is correct.
+
+## Review of comparison_en_de.ipynb
+
+Correct: prefix-stripping order in clean_model_name
+
+  The function checks "en_df_" before "en_" before "df_". This ordering is necessary — reversing it would strip only "en_" from
+  "en_df_roberta_base" and return "df_roberta_base" instead of "roberta_base", causing the German and English rows to not match in the
+  pivot. The current order is correct.
+
+  ---
+  Latent issue: intermediate Cohere CSV may be picked up as a spurious model
+
+  The English Cohere cell saves two files to cross_encoder_data/:
+  - en_cross-encoder_rerank-multilingual-v3.csv — intermediate, has a similarity_crossencoder column
+  - en_df_rerank_multilingual_v3.csv — final, via create_df_rerank
+
+  The glob picks up anything in cross_encoder_data/*.csv. If the intermediate file exists:
+  - en_df_rerank_multilingual_v3 → strips "en_df_" → model "rerank_multilingual_v3" (matches the German)
+  - en_cross-encoder_rerank-multilingual-v3 → strips "en_" → model "cross-encoder_rerank-multilingual-v3" (no German pair)
+
+  The pivot would then contain a spurious cross-encoder_rerank-multilingual-v3 row with data in mean_en but NaN in mean_de. The current
+  output doesn't show this, so the intermediate file is apparently absent or was deleted — but it's a latent fragility in the pipeline.
+
+  Fix: either save the intermediate Cohere file outside cross_encoder_data/, or add an explicit exclusion (e.g., skip filenames
+  containing "cross-encoder" without a df_ component).
+
+  ---
+  Minor: the en_ catch-all is slightly fragile
+
+  Any future file starting with en_ that lands in cross_encoder_data/ and has a similarity_crossencoder column will be silently
+  classified as English and included in the summary. The more robust approach would be to match the exact naming convention (en_df_*)
+  rather than the broader en_*.
+
+  ---
+  Correct: everything else
+
+  - The pivot correctly aligns German and English rows by model name, and the column reordering with [c for c in col_order if c in
+  pivot.columns] handles the case where one language is entirely missing without crashing.
+  - The "similarity_crossencoder" not in df.columns guard correctly skips bi-encoder files (which use similarity_biencoder) and any other   non-matching CSVs.
+  - The output rows and values look consistent with what the individual model notebooks produced.
+
+## MainAnalysis.Rmd and AdditionaAnalysis.Rmd
+
+Correct: prefix-stripping order in clean_model_name
+
+  The function checks "en_df_" before "en_" before "df_". This ordering is necessary — reversing it would strip only "en_" from
+  "en_df_roberta_base" and return "df_roberta_base" instead of "roberta_base", causing the German and English rows to not match in the
+  pivot. The current order is correct.
+
+  ---
+  Latent issue: intermediate Cohere CSV may be picked up as a spurious model
+
+  The English Cohere cell saves two files to cross_encoder_data/:
+  - en_cross-encoder_rerank-multilingual-v3.csv — intermediate, has a similarity_crossencoder column
+  - en_df_rerank_multilingual_v3.csv — final, via create_df_rerank
+
+  The glob picks up anything in cross_encoder_data/*.csv. If the intermediate file exists:
+  - en_df_rerank_multilingual_v3 → strips "en_df_" → model "rerank_multilingual_v3" (matches the German)
+  - en_cross-encoder_rerank-multilingual-v3 → strips "en_" → model "cross-encoder_rerank-multilingual-v3" (no German pair)
+
+  The pivot would then contain a spurious cross-encoder_rerank-multilingual-v3 row with data in mean_en but NaN in mean_de. The current
+  output doesn't show this, so the intermediate file is apparently absent or was deleted — but it's a latent fragility in the pipeline.
+
+  Fix: either save the intermediate Cohere file outside cross_encoder_data/, or add an explicit exclusion (e.g., skip filenames
+  containing "cross-encoder" without a df_ component).
+
+  ---
+  Minor: the en_ catch-all is slightly fragile
+
+  Any future file starting with en_ that lands in cross_encoder_data/ and has a similarity_crossencoder column will be silently
+  classified as English and included in the summary. The more robust approach would be to match the exact naming convention (en_df_*)
+  rather than the broader en_*.
+
+  ---
+  Correct: everything else
+
+  - The pivot correctly aligns German and English rows by model name, and the column reordering with [c for c in col_order if c in
+  pivot.columns] handles the case where one language is entirely missing without crashing.
+  - The "similarity_crossencoder" not in df.columns guard correctly skips bi-encoder files (which use similarity_biencoder) and any other   non-matching CSVs.
+  - The output rows and values look consistent with what the individual model notebooks produced.
+
+
