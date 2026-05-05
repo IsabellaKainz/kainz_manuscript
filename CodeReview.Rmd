@@ -220,4 +220,95 @@ Correct: prefix-stripping order in clean_model_name
   - The "similarity_crossencoder" not in df.columns guard correctly skips bi-encoder files (which use similarity_biencoder) and any other   non-matching CSVs.
   - The output rows and values look consistent with what the individual model notebooks produced.
 
+## Statistical analysis
+
+ MainAnalysis.Rmd: wrong filename for ModernCE base (line 102)
+
+  results_modern_ce_base <- fit_model("cross_encoder_data/df_modern_ce.csv")
+
+  The actual filename produced by the German cross-encoder notebook is df_modern_ce_base.csv — confirmed by the comparison notebook,
+  where clean_model_name("df_modern_ce_base") → "modern_ce_base" appears in the pivot. df_modern_ce.csv does not exist, so this line
+  throws a file-not-found error and the entire results chunk fails.
+
+  Fix: change to "cross_encoder_data/df_modern_ce_base.csv".
+
+  ---
+  AdditionalAnalysis.Rmd: the cross-encoder comparison uses the MS MARCO model
+
+  Line 115–116:
+  results_miniLM_L6    <- fit_cross_model("cross_encoder_data/df_miniLM_L6_v2.csv")
+  results_miniLM_L6_en <- fit_cross_model("cross_encoder_data/en_df_miniLM_L6_v2.csv")
+
+  Both files come from ms-marco-MiniLM-L6-v2, the asymmetric IR re-ranker identified in the cross-encoder review. With ~99% of its 2160
+  scores near zero, dist = 1 - sim ≈ 1 for almost every pair, leaving near-zero variance in dist_z. The GLM fit on this predictor will be   unreliable (inflated standard error, coefficient driven by the handful of extreme outliers). The comparison of cross-encoder vs.
+  bi-encoder in this file is therefore comparing a degenerate predictor against the bi-encoder, not a proper STS cross-encoder.
+
+  ---
+  AdditionalAnalysis.Rmd: German bi-encoder file may be corrupted (line 117)
+
+  results_miniLM_L6_bi <- fit_bi_model("bi_encoder_data/df_MiniLM_L6_v2_biencoder.csv")
+
+  As noted in the bi-encoder review, if bi_encoders.ipynb is run top-to-bottom, cell 8b72901b overwrites this German file with English
+  similarity scores and no correlation column. fit_bi_model will then either error on the missing correlation column or, if the column
+  happens to survive from a previous partial run, silently use English similarities for the "German items" condition. The English
+  bi-encoder line (line 118) is correct in any case since en_df_MiniLM_L6_v2_biencoder.csv is saved correctly.
+
+  ---
+  Part 2: Correctness of the statistical analysis code
+
+  Meaningful issue: abs(mean(r)) instead of mean(abs(r))
+
+  Both fit_model / fit_cross_model / fit_bi_model do:
+
+  dplyr::summarize(corr = mean(correlation, na.rm = TRUE), ...) |>
+  dplyr::mutate(corr_abs = abs(corr))
+
+  This computes |mean(r)| per trait-domain cell, not mean(|r|). The two are equal only when all item-pair correlations in a cell share
+  the same sign. For off-diagonal cells (e.g., Conscientiousness × Psychoticism) where individual item correlations scatter around zero
+  and mix signs, |mean(r)| substantially underestimates the average absolute correlation. Since those near-zero, mixed-sign cells are
+  precisely the cases with large semantic distance, this systematically attenuates the outcome for the predictor range where it matters
+  most.
+
+  The stated goal ("absolute item correlations regressed on semantic distance") implies mean(abs(correlation)). The fix is to move the
+  absolute value inside the summarize:
+
+  dplyr::summarize(
+    corr_abs = mean(abs(correlation), na.rm = TRUE),
+    sim      = mean(similarity_crossencoder, na.rm = TRUE),
+    ...
+  )
+
+  ---
+  Minor inconsistency: clipping in plot_model but not in fit_model
+
+  plot_model clips corr_abs to [1e-6, 1-1e-6] before fitting, while fit_model does not. If any trait-domain cell has a mean absolute
+  correlation of exactly 0, fit_model's GLM may emit a warning (quasibinomial link is undefined at 0). In practice with real data this is   unlikely, but the inconsistency means the fitted model and the plotted model were technically fitted on slightly different outcomes.
+
+  ---
+  Correct: pseudo-R² formula, coefficient extraction, and prediction
+
+  - McFadden's 1 - deviance/null.deviance is correct.
+  - summary(model)$coefficients["dist_z", "t value"] is correct for quasibinomial (which uses a t-statistic, not z).
+  - predict(model, newdata = cur_data(), type = "response") inside plot_model's mutate correctly supplies dist_z to the already-fitted
+  model, and dplyr's sequential evaluation ensures dist_z is available at that step.
+
+  ---
+  Summary
+
+  ┌───────────────────────────────────────────────────────┬────────────────────────────────┬─────────────────────────────────────────┐
+  │                         Issue                         │              File              │                Severity                 │
+  ├───────────────────────────────────────────────────────┼────────────────────────────────┼─────────────────────────────────────────┤
+  │ Wrong filename df_modern_ce.csv                       │ MainAnalysis.Rmd:102           │ Breaks execution                        │
+  ├───────────────────────────────────────────────────────┼────────────────────────────────┼─────────────────────────────────────────┤
+  │ Cross-encoder comparison uses MS MARCO IR model       │ AdditionalAnalysis.Rmd:115–116 │ Invalidates comparison                  │
+  ├───────────────────────────────────────────────────────┼────────────────────────────────┼─────────────────────────────────────────┤
+  │ German bi-encoder file may be overwritten with        │ AdditionalAnalysis.Rmd:117     │ Corrupts German condition               │
+  │ English data                                          │                                │                                         │
+  ├───────────────────────────────────────────────────────┼────────────────────────────────┼─────────────────────────────────────────┤
+  │ abs(mean(r)) instead of mean(abs(r))                  │ Both Rmd files                 │ Attenuates outcome; affects all         │
+  │                                                       │                                │ coefficients                            │
+  ├───────────────────────────────────────────────────────┼────────────────────────────────┼─────────────────────────────────────────┤
+  │ Clipping inconsistency between fit_model and          │ Both Rmd files                 │ Minor                                   │
+  │ plot_model                                            │                                │                                         │
+  └───────────────────────────────────────────────────────┴────────────────────────────────┴─────────────────────────────────────────┘
 
