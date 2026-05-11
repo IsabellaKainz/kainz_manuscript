@@ -89,8 +89,6 @@ plot_model <- function(path, model, model_name = "Modell") {
     theme_classic()
 }
 
-
-
 ```
 
 ```{r results, include=TRUE}
@@ -99,14 +97,14 @@ results_distilroberta <- fit_model("cross_encoder_data/df_distilroberta_base.csv
 results_roberta_base <- fit_model("cross_encoder_data/df_roberta_base.csv")
 results_roberta_large <- fit_model("cross_encoder_data/df_roberta_large.csv")
 
-results_modern_ce_base <- fit_model("cross_encoder_data/df_modern_ce.csv")
+results_modern_ce_base <- fit_model("cross_encoder_data/df_modern_ce_base.csv")
 results_modern_ce_large <- fit_model("cross_encoder_data/df_modern_ce_large.csv")
 results_ettinx <- fit_model("cross_encoder_data/df_ettinx.csv")
 
 results_miniLM_L6 <- fit_model("cross_encoder_data/df_miniLM_L6_v2.csv")
 results_electra <- fit_model("cross_encoder_data/df_electra.csv")
-results_miniLM_L6_de <- fit_model("cross_encoder_data/df_miniLM_L6_en_de.csv")
-results_miniLM_L12_de <- fit_model("cross_encoder_data/df_miniLM_L12_en_de.csv")
+results_miniLM_L6_de <- fit_model("cross_encoder_data/df_miniLM_L6_de.csv")
+results_miniLM_L12_de <- fit_model("cross_encoder_data/df_miniLM_L12_de.csv")
 results_rerank <- fit_model("cross_encoder_data/df_rerank_multilingual_v3.csv")
 
 
@@ -120,8 +118,8 @@ model_stats <- rbind(
   extract_model_info(results_ettinx,            "Ettin-X"),
   extract_model_info(results_miniLM_L6,         "MiniLM-L6 v2"),
   extract_model_info(results_electra,           "ELECTRA"),
-  extract_model_info(results_miniLM_L6_de,      "MiniLM-L6 de-en"),
-  extract_model_info(results_miniLM_L12_de,     "MiniLM-L12 de-en"),
+  extract_model_info(results_miniLM_L6_de,      "MiniLM-L6 de"),
+  extract_model_info(results_miniLM_L12_de,     "MiniLM-L12 de"),
   extract_model_info(results_rerank,            "Rerank Multilingual v3")
 )
 
@@ -160,3 +158,67 @@ plot_model(
 )
 ```
 
+
+
+# New statistical analysis
+```{r setup, include=FALSE}
+
+library(dplyr)
+
+# model fit function 
+fit_model_new <- function(path) {
+  df <- readr::read_csv(path)
+
+  df_prepped <- df |>
+    dplyr::group_by(neo_trait, pid_domain, .drop = FALSE) |>
+    dplyr::summarize(
+      abs_corr = abs(correlation),
+      sim  = mean(similarity_crossencoder, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      dist = 1 - sim,                   # calculate semantic distance
+      dist_z = as.numeric(scale(dist)), # z-standardization
+      corr_mean_abs = mean(abs_corr) # mean absolute correlation per group
+    )
+
+  mod <- glm(corr_mean_abs ~ dist_z, data = df_prepped, family = quasibinomial())
+  return(mod)
+}
+
+```
+
+```{r results, include=TRUE}
+results_tinybert <- fit_model_new("cross_encoder_data/df_tinybert_base.csv")
+results_distilroberta <- fit_model_new("cross_encoder_data/df_distilroberta_base.csv")
+results_roberta_base <- fit_model_new("cross_encoder_data/df_roberta_base.csv")
+results_roberta_large <- fit_model_new("cross_encoder_data/df_roberta_large.csv")
+
+results_modern_ce_base <- fit_model_new("cross_encoder_data/df_modern_ce_base.csv")
+results_modern_ce_large <- fit_model_new("cross_encoder_data/df_modern_ce_large.csv")
+results_ettinx <- fit_model_new("cross_encoder_data/df_ettinx.csv")
+
+results_miniLM_L6 <- fit_model_new("cross_encoder_data/df_miniLM_L6_v2.csv")
+results_electra <- fit_model_new("cross_encoder_data/df_electra.csv")
+results_miniLM_L6_de <- fit_model_new("cross_encoder_data/df_miniLM_L6_de.csv")
+results_miniLM_L12_de <- fit_model_new("cross_encoder_data/df_miniLM_L12_de.csv")
+results_rerank <- fit_model_new("cross_encoder_data/df_rerank_multilingual_v3.csv")
+
+
+model_stats <- rbind(
+  extract_model_info(results_tinybert,          "TinyBERT"),
+  extract_model_info(results_distilroberta,     "DistilRoBERTa"),
+  extract_model_info(results_roberta_base,      "RoBERTa Base"),
+  extract_model_info(results_roberta_large,     "RoBERTa Large"),
+  extract_model_info(results_modern_ce_base,    "ModernCE Base"),
+  extract_model_info(results_modern_ce_large,   "ModernCE Large"),
+  extract_model_info(results_ettinx,            "Ettin-X"),
+  extract_model_info(results_miniLM_L6,         "MiniLM-L6 v2"),
+  extract_model_info(results_electra,           "ELECTRA"),
+  extract_model_info(results_miniLM_L6_de,      "MiniLM-L6 de"),
+  extract_model_info(results_miniLM_L12_de,     "MiniLM-L12 de"),
+  extract_model_info(results_rerank,            "Rerank Multilingual v3")
+)
+
+print(model_stats)
+```
