@@ -141,6 +141,7 @@ ggplot(model_stats, aes(x = reorder(model, estimate), y = estimate)) +
     y = "Estimate (logit scale)"
   )
 ```
+
 ```{r plot modernCE Large, include=TRUE}
 
 plot_model(
@@ -149,6 +150,7 @@ plot_model(
   model_name = "ModernCE Large"
 )
 ```
+
 ```{r plot miniLM, include=TRUE}
 
 plot_model(
@@ -157,7 +159,6 @@ plot_model(
   model_name = "MiniLM-L6 v2"
 )
 ```
-
 
 
 # New statistical analysis
@@ -189,36 +190,36 @@ fit_model_new <- function(path) {
 ```
 
 ```{r results, include=TRUE}
-results_tinybert <- fit_model_new("cross_encoder_data/df_tinybert_base.csv")
-results_distilroberta <- fit_model_new("cross_encoder_data/df_distilroberta_base.csv")
-results_roberta_base <- fit_model_new("cross_encoder_data/df_roberta_base.csv")
-results_roberta_large <- fit_model_new("cross_encoder_data/df_roberta_large.csv")
+results_tinybert_new <- fit_model_new("cross_encoder_data/df_tinybert_base.csv")
+results_distilroberta_new <- fit_model_new("cross_encoder_data/df_distilroberta_base.csv")
+results_roberta_base_new <- fit_model_new("cross_encoder_data/df_roberta_base.csv")
+results_roberta_large_new <- fit_model_new("cross_encoder_data/df_roberta_large.csv")
 
-results_modern_ce_base <- fit_model_new("cross_encoder_data/df_modern_ce_base.csv")
-results_modern_ce_large <- fit_model_new("cross_encoder_data/df_modern_ce_large.csv")
-results_ettinx <- fit_model_new("cross_encoder_data/df_ettinx.csv")
+results_modern_ce_base_new <- fit_model_new("cross_encoder_data/df_modern_ce_base.csv")
+results_modern_ce_large_new <- fit_model_new("cross_encoder_data/df_modern_ce_large.csv")
+results_ettinx_new <- fit_model_new("cross_encoder_data/df_ettinx.csv")
 
-results_miniLM_L6 <- fit_model_new("cross_encoder_data/df_miniLM_L6_v2.csv")
-results_electra <- fit_model_new("cross_encoder_data/df_electra.csv")
-results_miniLM_L6_de <- fit_model_new("cross_encoder_data/df_miniLM_L6_de.csv")
-results_miniLM_L12_de <- fit_model_new("cross_encoder_data/df_miniLM_L12_de.csv")
-results_rerank <- fit_model_new("cross_encoder_data/df_rerank_multilingual_v3.csv")
+results_miniLM_L6_new <- fit_model_new("cross_encoder_data/df_miniLM_L6_v2.csv")
+results_electra_new <- fit_model_new("cross_encoder_data/df_electra.csv")
+results_miniLM_L6_de_new <- fit_model_new("cross_encoder_data/df_miniLM_L6_de.csv")
+results_miniLM_L12_de_new <- fit_model_new("cross_encoder_data/df_miniLM_L12_de.csv")
+results_rerank_new <- fit_model_new("cross_encoder_data/df_rerank_multilingual_v3.csv")
 
 
-model_stats <- rbind(
-  extract_model_info(results_tinybert,          "TinyBERT"),
-  extract_model_info(results_distilroberta,     "DistilRoBERTa"),
-  extract_model_info(results_roberta_base,      "RoBERTa Base"),
-  extract_model_info(results_roberta_large,     "RoBERTa Large"),
-  extract_model_info(results_modern_ce_base,    "ModernCE Base"),
-  extract_model_info(results_modern_ce_large,   "ModernCE Large"),
-  extract_model_info(results_ettinx,            "Ettin-X"),
-  extract_model_info(results_miniLM_L6,         "MiniLM-L6 v2"),
-  extract_model_info(results_electra,           "ELECTRA"),
-  extract_model_info(results_miniLM_L6_de,      "MiniLM-L6 de"),
-  extract_model_info(results_miniLM_L12_de,     "MiniLM-L12 de"),
-  extract_model_info(results_rerank,            "Rerank Multilingual v3")
+model_stats_new <- rbind(
+  extract_model_info(results_tinybert_new,          "TinyBERT"),
+  extract_model_info(results_distilroberta_new,     "DistilRoBERTa"),
+  extract_model_info(results_roberta_base_new,      "RoBERTa Base"),
+  extract_model_info(results_roberta_large_new,     "RoBERTa Large"),
+  extract_model_info(results_modern_ce_base_new,    "ModernCE Base"),
+  extract_model_info(results_modern_ce_large_new,   "ModernCE Large"),
+  extract_model_info(results_ettinx_new,            "Ettin-X"),
+  extract_model_info(results_miniLM_L6_new,         "MiniLM-L6 v2"),
+  extract_model_info(results_electra_new,           "ELECTRA"),
+  extract_model_info(results_miniLM_L6_de_new,      "MiniLM-L6 de"),
+  extract_model_info(results_miniLM_L12_de_new,     "MiniLM-L12 de"),
+  extract_model_info(results_rerank_new,            "Rerank Multilingual v3")
 )
 
-print(model_stats)
+print(model_stats_new)
 ```
