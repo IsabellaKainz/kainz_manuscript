@@ -114,15 +114,25 @@ plot_model <- function(path, model, model_name = "Modell") {
 
 results_miniLM_L6 <- fit_cross_model("cross_encoder_data/df_miniLM_L6_v2.csv")
 results_miniLM_L6_en <- fit_cross_model("cross_encoder_data/en_df_miniLM_L6_v2.csv")
-results_miniLM_L6_bi <- fit_bi_model("bi_encoder_data/df_MiniLM_L6_v2_biencoder.csv")
-results_miniLM_L6_bi_en <- fit_bi_model("bi_encoder_data/en_df_MiniLM_L6_v2_biencoder.csv")
+results_miniLM_L6_bi <- fit_bi_model("bi_encoder_data/df_de_MiniLM_L6_v2_biencoder.csv")
+results_miniLM_L6_bi_en <- fit_bi_model("bi_encoder_data/df_en_MiniLM_L6_v2_biencoder.csv")
+
+results_modernbertCE <- fit_cross_model("cross_encoder_data/df_modern_ce_large.csv")
+results_modernbertCE_en <- fit_cross_model("cross_encoder_data/en_df_modern_ce_large.csv")
+results_modernbert_bi <- fit_bi_model("bi_encoder_data/df_de_ModernBERT_base_biencoder.csv")
+results_modernbert_bi_en <- fit_bi_model("bi_encoder_data/df_en_ModernBERT_base_biencoder.csv")
 
 
 model_stats <- rbind(
   extract_model_info(results_miniLM_L6,      "MiniLM-L6 Cross Encoder with german items"),
   extract_model_info(results_miniLM_L6_en,      "MiniLM-L6 Cross Encoder with english items"),
   extract_model_info(results_miniLM_L6_bi,      "MiniLM-L6 Bi Encoder with german items"),
-  extract_model_info(results_miniLM_L6_bi_en,      "MiniLM-L6 Bi Encoder with english items")
+  extract_model_info(results_miniLM_L6_bi_en,      "MiniLM-L6 Bi Encoder with english items"),
+  
+  extract_model_info(results_modernbertCE,      "ModernBERT Cross Encoder (large) with german items"),
+  extract_model_info(results_modernbertCE_en,      "ModernBERT Cross Encoder (large) with english items"),
+  extract_model_info(results_modernbert_bi,      "ModernBERT Bi Encoder with german items"),
+  extract_model_info(results_modernbert_bi_en,      "ModernBERT Bi Encoder with english items")
 
 )
 
