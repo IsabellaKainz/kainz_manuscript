@@ -91,7 +91,7 @@ plot_model <- function(path, model, model_name = "Modell") {
 
 ```
 
-```{r results, include=TRUE}
+```{r results, include=TRUE, echo=TRUE}
 results_tinybert <- fit_model("cross_encoder_data/df_tinybert_base.csv")
 results_distilroberta <- fit_model("cross_encoder_data/df_distilroberta_base.csv")
 results_roberta_base <- fit_model("cross_encoder_data/df_roberta_base.csv")
@@ -126,7 +126,7 @@ model_stats <- rbind(
 print(model_stats)
 ```
 
-```{r}
+```{r, echo=TRUE}
 library(ggplot2)
 
 # reorder(model, estimate) sortiert automatisch nach estimate
@@ -142,7 +142,7 @@ ggplot(model_stats, aes(x = reorder(model, estimate), y = estimate)) +
   )
 ```
 
-```{r plot modernCE Large, include=TRUE}
+```{r plot modernCE Large, include=TRUE, echo=TRUE}
 
 plot_model(
   path = "cross_encoder_data/df_modern_ce_large.csv",
@@ -151,7 +151,7 @@ plot_model(
 )
 ```
 
-```{r plot miniLM, include=TRUE}
+```{r plot miniLM, include=TRUE, echo=TRUE}
 
 plot_model(
   path = "cross_encoder_data/df_miniLM_L6_v2.csv",
@@ -162,6 +162,7 @@ plot_model(
 
 
 # New statistical analysis
+mean(abs(r))
 ```{r setup, include=FALSE}
 
 library(dplyr)
@@ -189,7 +190,7 @@ fit_model_new <- function(path) {
 
 ```
 
-```{r results, include=TRUE}
+```{r results, include=TRUE, echo=TRUE}
 results_tinybert_new <- fit_model_new("cross_encoder_data/df_tinybert_base.csv")
 results_distilroberta_new <- fit_model_new("cross_encoder_data/df_distilroberta_base.csv")
 results_roberta_base_new <- fit_model_new("cross_encoder_data/df_roberta_base.csv")
