@@ -23,7 +23,7 @@ NEOFFI01,I am not a worrier.,Neuroticism,PID5BF21,I often forget to pay my bills
 NEOFFI01,I am not a worrier.,Neuroticism,PID5BF22,I don’t like spending time with others.,withdrawal,0.295297,0.1238855086387368,Detachment
 NEOFFI01,I am not a worrier.,Neuroticism,PID5BF23,I’ve had some really weird experiences that are very difficult to explain.,unusual beliefs,0.14381,-0.0098207980708995,Psychoticism
 NEOFFI01,I am not a worrier.,Neuroticism,PID5BF24,"I keep trying to make things perfect, even when I've gotten them as good as they're likely to get.",rigidity,0.113573,0.1663346539912781,Anankastia
-NEOFFI01,I am not a worrier.,Neuroticism,PID5BF25,I worry about almost everything.,anxiousness,0.557362,0.2791353994401404,NegativeAffect
+NEOFFI01,I am not a worrier.,Neuroticism,PID5BF25,I worry about almost everything.,anxiousness,0.557363,0.2791353994401404,NegativeAffect
 NEOFFI01,I am not a worrier.,Neuroticism,PID5BF26,I’ll stretch the truth if it’s to my advantage.,deceitfulness,0.169021,-0.0029170511835759,Antagonism
 NEOFFI01,I am not a worrier.,Neuroticism,PID5BF27,"Even though I know better, I can’t stop making rash decisions.",impulsivity,0.289604,0.0720866182583738,Disinhibition
 NEOFFI01,I am not a worrier.,Neuroticism,PID5BF28,I rarely get enthusiastic about anything.,anhedonia,0.293907,0.1039438849710414,Detachment
@@ -43,7 +43,7 @@ NEOFFI02,I like to have a lot of people around me.,Extraversion,PID5BF05,I often
 NEOFFI02,I like to have a lot of people around me.,Extraversion,PID5BF06,"I keep approaching things the same way, even when it isn’t working.",perfectionism,0.261198,-0.1484372852548204,Anankastia
 NEOFFI02,I like to have a lot of people around me.,Extraversion,PID5BF07,I’m always worrying about something.,anxiousness,0.221608,-0.1981107027477691,NegativeAffect
 NEOFFI02,I like to have a lot of people around me.,Extraversion,PID5BF08,Sometimes you need to exaggerate to get ahead.,deceitfulness,0.152846,0.0111734745369972,Antagonism
-NEOFFI02,I like to have a lot of people around me.,Extraversion,PID5BF09,I feel like I act totally on impulse.,impulsivity,0.257977,0.0636656085479857,Disinhibition
+NEOFFI02,I like to have a lot of people around me.,Extraversion,PID5BF09,I feel like I act totally on impulse.,impulsivity,0.257978,0.0636656085479857,Disinhibition
 NEOFFI02,I like to have a lot of people around me.,Extraversion,PID5BF10,Nothing seems to interest me very much.,anhedonia,0.257305,-0.160438724828042,Detachment
 NEOFFI02,I like to have a lot of people around me.,Extraversion,PID5BF11,People have told me that I think about things in a really strange way.,eccentricity,0.309809,-0.1841651091758496,Psychoticism
 NEOFFI02,I like to have a lot of people around me.,Extraversion,PID5BF12,"Even though it drives other people crazy, I insist on absolute perfection in everything I do.",rigidity,0.315996,-0.1442469184698452,Anankastia
@@ -82,7 +82,7 @@ NEOFFI03,I don't like to waste my time daydreaming.,Openness,PID5BF08,Sometimes 
 NEOFFI03,I don't like to waste my time daydreaming.,Openness,PID5BF09,I feel like I act totally on impulse.,impulsivity,0.246607,0.1569895116138028,Disinhibition
 NEOFFI03,I don't like to waste my time daydreaming.,Openness,PID5BF10,Nothing seems to interest me very much.,anhedonia,0.324312,0.0756529917074035,Detachment
 NEOFFI03,I don't like to waste my time daydreaming.,Openness,PID5BF11,People have told me that I think about things in a really strange way.,eccentricity,0.276046,0.2066070700721639,Psychoticism
-NEOFFI03,I don't like to waste my time daydreaming.,Openness,PID5BF12,"Even though it drives other people crazy, I insist on absolute perfection in everything I do.",rigidity,0.251074,0.0263672265186974,Anankastia
+NEOFFI03,I don't like to waste my time daydreaming.,Openness,PID5BF12,"Even though it drives other people crazy, I insist on absolute perfection in everything I do.",rigidity,0.251073,0.0263672265186974,Anankastia
 NEOFFI03,I don't like to waste my time daydreaming.,Openness,PID5BF13,I worry a lot about being alone.,separation insecurity,0.259314,0.087242435164672,NegativeAffect
 NEOFFI03,I don't like to waste my time daydreaming.,Openness,PID5BF14,I deserve special treatment.,grandiosity,0.095149,0.0171564871007129,Antagonism
 NEOFFI03,I don't like to waste my time daydreaming.,Openness,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.297063,0.203579816039497,Disinhibition
@@ -123,7 +123,7 @@ NEOFFI04,I try to be courteous to everyone I meet.,Agreeableness,PID5BF13,I worr
 NEOFFI04,I try to be courteous to everyone I meet.,Agreeableness,PID5BF14,I deserve special treatment.,grandiosity,0.266541,-0.1679914840577735,Antagonism
 NEOFFI04,I try to be courteous to everyone I meet.,Agreeableness,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.28302,-0.070800575794027,Disinhibition
 NEOFFI04,I try to be courteous to everyone I meet.,Agreeableness,PID5BF16,I prefer to keep romance out of my life.,intimacy avoidance,0.288849,-0.1642394169742839,Detachment
-NEOFFI04,I try to be courteous to everyone I meet.,Agreeableness,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.112032,-0.1505155170557461,Psychoticism
+NEOFFI04,I try to be courteous to everyone I meet.,Agreeableness,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.112033,-0.1505155170557461,Psychoticism
 NEOFFI04,I try to be courteous to everyone I meet.,Agreeableness,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.150404,0.0010665103281916,Anankastia
 NEOFFI04,I try to be courteous to everyone I meet.,Agreeableness,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.263895,-0.0157686521433674,NegativeAffect
 NEOFFI04,I try to be courteous to everyone I meet.,Agreeableness,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.412627,-0.1812696603866233,Antagonism
@@ -198,7 +198,7 @@ NEOFFI06,I often feel inferior to others.,Neuroticism,PID5BF16,I prefer to keep 
 NEOFFI06,I often feel inferior to others.,Neuroticism,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.107665,0.0884843147864198,Psychoticism
 NEOFFI06,I often feel inferior to others.,Neuroticism,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.095672,0.043226620665589,Anankastia
 NEOFFI06,I often feel inferior to others.,Neuroticism,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.473858,0.2395412533623349,NegativeAffect
-NEOFFI06,I often feel inferior to others.,Neuroticism,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.483425,-0.140518559411003,Antagonism
+NEOFFI06,I often feel inferior to others.,Neuroticism,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.483426,-0.140518559411003,Antagonism
 NEOFFI06,I often feel inferior to others.,Neuroticism,PID5BF21,I often forget to pay my bills.,irresponsibility,0.258158,0.1162283743026793,Disinhibition
 NEOFFI06,I often feel inferior to others.,Neuroticism,PID5BF22,I don’t like spending time with others.,withdrawal,0.41894,0.1449041674909897,Detachment
 NEOFFI06,I often feel inferior to others.,Neuroticism,PID5BF23,I’ve had some really weird experiences that are very difficult to explain.,unusual beliefs,0.248017,0.0067231024182552,Psychoticism
@@ -268,7 +268,7 @@ NEOFFI08,"Once I find the right way to do something, I stick to it.",Openness,PI
 NEOFFI08,"Once I find the right way to do something, I stick to it.",Openness,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.262497,0.020091429664207,Disinhibition
 NEOFFI08,"Once I find the right way to do something, I stick to it.",Openness,PID5BF16,I prefer to keep romance out of my life.,intimacy avoidance,0.302437,0.0667459830589521,Detachment
 NEOFFI08,"Once I find the right way to do something, I stick to it.",Openness,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.103447,0.1024896827161132,Psychoticism
-NEOFFI08,"Once I find the right way to do something, I stick to it.",Openness,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.484635,-0.0540390180483514,Anankastia
+NEOFFI08,"Once I find the right way to do something, I stick to it.",Openness,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.484636,-0.0540390180483514,Anankastia
 NEOFFI08,"Once I find the right way to do something, I stick to it.",Openness,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.134194,-0.0747392536890633,NegativeAffect
 NEOFFI08,"Once I find the right way to do something, I stick to it.",Openness,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.439033,-0.0867209592637694,Antagonism
 NEOFFI08,"Once I find the right way to do something, I stick to it.",Openness,PID5BF21,I often forget to pay my bills.,irresponsibility,0.347549,0.0057168785038285,Disinhibition
@@ -337,25 +337,25 @@ NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,C
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF12,"Even though it drives other people crazy, I insist on absolute perfection in everything I do.",rigidity,0.255294,-0.0891718510962401,Anankastia
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF13,I worry a lot about being alone.,separation insecurity,0.290411,-0.1602702676525627,NegativeAffect
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF14,I deserve special treatment.,grandiosity,0.16254,-0.0330148728837732,Antagonism
-NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.332142,-0.3320544114277765,Disinhibition
+NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.332143,-0.3320544114277765,Disinhibition
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF16,I prefer to keep romance out of my life.,intimacy avoidance,0.156566,-0.1089044309059149,Detachment
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.043325,-0.2147776647811327,Psychoticism
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.294176,0.0429245617567298,Anankastia
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.168814,-0.1200628188092805,NegativeAffect
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.303274,-0.0785298176693005,Antagonism
-NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF21,I often forget to pay my bills.,irresponsibility,0.295796,-0.3910552855956998,Disinhibition
+NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF21,I often forget to pay my bills.,irresponsibility,0.295797,-0.3910552855956998,Disinhibition
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF22,I don’t like spending time with others.,withdrawal,0.309225,-0.1393204618402338,Detachment
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF23,I’ve had some really weird experiences that are very difficult to explain.,unusual beliefs,0.197011,-0.2004096174592615,Psychoticism
-NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF24,"I keep trying to make things perfect, even when I've gotten them as good as they're likely to get.",rigidity,0.308676,-0.0128690444851866,Anankastia
+NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF24,"I keep trying to make things perfect, even when I've gotten them as good as they're likely to get.",rigidity,0.308675,-0.0128690444851866,Anankastia
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF25,I worry about almost everything.,anxiousness,0.216313,-0.1802208617389627,NegativeAffect
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF26,I’ll stretch the truth if it’s to my advantage.,deceitfulness,0.153688,-0.1668263205077758,Antagonism
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF27,"Even though I know better, I can’t stop making rash decisions.",impulsivity,0.239574,-0.3299244980859643,Disinhibition
-NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF28,I rarely get enthusiastic about anything.,anhedonia,0.285763,-0.0924600318036205,Detachment
+NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF28,I rarely get enthusiastic about anything.,anhedonia,0.285762,-0.0924600318036205,Detachment
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF29,I have several habits that others find eccentric or strange.,eccentricity,0.180447,-0.2281987680339929,Psychoticism
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF30,I've been told that I spend too much time making sure things are exactly in place.,orderliness,0.475476,-0.0307028022082059,Anankastia
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF31,"I can’t stand being left alone, even for a few hours.",separation insecurity,0.334626,-0.143169242321171,NegativeAffect
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF32,I often have to deal with people who are less important than me.,grandiosity,0.227692,-0.0806858872650769,Antagonism
-NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF33,I am easily distracted.,distractibility,0.392184,-0.44698957742293,Disinhibition
+NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF33,I am easily distracted.,distractibility,0.392183,-0.44698957742293,Disinhibition
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF34,I break off relationships if they start to get close.,intimacy avoidance,0.184126,-0.1804458551347866,Detachment
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF35,"Sometimes when I look at a familiar object, it’s somehow like I’m seeing it for the first time.",perceptual dysregulation,0.068851,-0.1266038427746738,Psychoticism
 NEOFFI10,I'm pretty good about pacing myself so as to get things done on time.,Conscientiousness,PID5BF36,People complain about my need to have everything all arranged.,orderliness,0.256349,0.1157896264475413,Anankastia
@@ -375,7 +375,7 @@ NEOFFI11,"When I am under a great deal of stress, sometimes I feel like I'm goin
 NEOFFI11,"When I am under a great deal of stress, sometimes I feel like I'm going to pieces.",Neuroticism,PID5BF14,I deserve special treatment.,grandiosity,0.191668,0.0818409373692744,Antagonism
 NEOFFI11,"When I am under a great deal of stress, sometimes I feel like I'm going to pieces.",Neuroticism,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.329698,0.2588781004908755,Disinhibition
 NEOFFI11,"When I am under a great deal of stress, sometimes I feel like I'm going to pieces.",Neuroticism,PID5BF16,I prefer to keep romance out of my life.,intimacy avoidance,0.130238,0.0382600180482879,Detachment
-NEOFFI11,"When I am under a great deal of stress, sometimes I feel like I'm going to pieces.",Neuroticism,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.140474,0.0750732857801754,Psychoticism
+NEOFFI11,"When I am under a great deal of stress, sometimes I feel like I'm going to pieces.",Neuroticism,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.140475,0.0750732857801754,Psychoticism
 NEOFFI11,"When I am under a great deal of stress, sometimes I feel like I'm going to pieces.",Neuroticism,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.276555,0.1697046840113487,Anankastia
 NEOFFI11,"When I am under a great deal of stress, sometimes I feel like I'm going to pieces.",Neuroticism,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.499553,0.4396613436898812,NegativeAffect
 NEOFFI11,"When I am under a great deal of stress, sometimes I feel like I'm going to pieces.",Neuroticism,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.24736,-0.0690199149414634,Antagonism
@@ -571,7 +571,7 @@ NEOFFI16,I rarely feel lonely or blue.,Neuroticism,PID5BF29,I have several habit
 NEOFFI16,I rarely feel lonely or blue.,Neuroticism,PID5BF30,I've been told that I spend too much time making sure things are exactly in place.,orderliness,0.211126,0.1134064379666251,Anankastia
 NEOFFI16,I rarely feel lonely or blue.,Neuroticism,PID5BF31,"I can’t stand being left alone, even for a few hours.",separation insecurity,0.422204,0.2193936335099911,NegativeAffect
 NEOFFI16,I rarely feel lonely or blue.,Neuroticism,PID5BF32,I often have to deal with people who are less important than me.,grandiosity,0.256547,0.0246665410783687,Antagonism
-NEOFFI16,I rarely feel lonely or blue.,Neuroticism,PID5BF33,I am easily distracted.,distractibility,0.309117,0.1916082225553556,Disinhibition
+NEOFFI16,I rarely feel lonely or blue.,Neuroticism,PID5BF33,I am easily distracted.,distractibility,0.309116,0.1916082225553556,Disinhibition
 NEOFFI16,I rarely feel lonely or blue.,Neuroticism,PID5BF34,I break off relationships if they start to get close.,intimacy avoidance,0.269353,0.0924228848110329,Detachment
 NEOFFI16,I rarely feel lonely or blue.,Neuroticism,PID5BF35,"Sometimes when I look at a familiar object, it’s somehow like I’m seeing it for the first time.",perceptual dysregulation,0.217574,0.1054193010091555,Psychoticism
 NEOFFI16,I rarely feel lonely or blue.,Neuroticism,PID5BF36,People complain about my need to have everything all arranged.,orderliness,0.153891,0.0949713875930363,Anankastia
@@ -589,7 +589,7 @@ NEOFFI17,I really enjoy talking to people.,Extraversion,PID5BF11,People have tol
 NEOFFI17,I really enjoy talking to people.,Extraversion,PID5BF12,"Even though it drives other people crazy, I insist on absolute perfection in everything I do.",rigidity,0.278052,-0.0875611950437072,Anankastia
 NEOFFI17,I really enjoy talking to people.,Extraversion,PID5BF13,I worry a lot about being alone.,separation insecurity,0.26366,-0.0489323951031994,NegativeAffect
 NEOFFI17,I really enjoy talking to people.,Extraversion,PID5BF14,I deserve special treatment.,grandiosity,0.176337,0.0451719586009257,Antagonism
-NEOFFI17,I really enjoy talking to people.,Extraversion,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.502135,-0.1363241391980966,Disinhibition
+NEOFFI17,I really enjoy talking to people.,Extraversion,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.502136,-0.1363241391980966,Disinhibition
 NEOFFI17,I really enjoy talking to people.,Extraversion,PID5BF16,I prefer to keep romance out of my life.,intimacy avoidance,0.357901,-0.1640749867330644,Detachment
 NEOFFI17,I really enjoy talking to people.,Extraversion,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.00188,-0.089069645563968,Psychoticism
 NEOFFI17,I really enjoy talking to people.,Extraversion,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.115382,-0.0279517903846348,Anankastia
@@ -647,7 +647,7 @@ NEOFFI18,I believe letting students hear controversial speakers can only confuse
 NEOFFI18,I believe letting students hear controversial speakers can only confuse and mislead them.,Openness,PID5BF34,I break off relationships if they start to get close.,intimacy avoidance,0.065508,-0.0068904445385392,Detachment
 NEOFFI18,I believe letting students hear controversial speakers can only confuse and mislead them.,Openness,PID5BF35,"Sometimes when I look at a familiar object, it’s somehow like I’m seeing it for the first time.",perceptual dysregulation,0.056036,0.0559818813926231,Psychoticism
 NEOFFI18,I believe letting students hear controversial speakers can only confuse and mislead them.,Openness,PID5BF36,People complain about my need to have everything all arranged.,orderliness,0.088467,-0.0107197688704659,Anankastia
-NEOFFI19,I would rather cooperate with others than compete with them.,Agreeableness,PID5BF01,I have much stronger emotional reactions than almost everyone else.,emotional lability,0.22961,0.0541530061584468,NegativeAffect
+NEOFFI19,I would rather cooperate with others than compete with them.,Agreeableness,PID5BF01,I have much stronger emotional reactions than almost everyone else.,emotional lability,0.229609,0.0541530061584468,NegativeAffect
 NEOFFI19,I would rather cooperate with others than compete with them.,Agreeableness,PID5BF02,I’m good at conning people.,manipulativeness,0.334532,-0.1792293858478362,Antagonism
 NEOFFI19,I would rather cooperate with others than compete with them.,Agreeableness,PID5BF03,I’m often pretty careless with my own and others’ things.,irresponsibility,0.277548,-0.092683360813672,Disinhibition
 NEOFFI19,I would rather cooperate with others than compete with them.,Agreeableness,PID5BF04,I keep my distance from people.,withdrawal,0.262409,-0.0706425274244649,Detachment
@@ -711,7 +711,7 @@ NEOFFI20,I try to perform all the tasks assigned to me conscientiously.,Conscien
 NEOFFI20,I try to perform all the tasks assigned to me conscientiously.,Conscientiousness,PID5BF26,I’ll stretch the truth if it’s to my advantage.,deceitfulness,0.121535,-0.2149620914143771,Antagonism
 NEOFFI20,I try to perform all the tasks assigned to me conscientiously.,Conscientiousness,PID5BF27,"Even though I know better, I can’t stop making rash decisions.",impulsivity,0.264617,-0.2108634661745493,Disinhibition
 NEOFFI20,I try to perform all the tasks assigned to me conscientiously.,Conscientiousness,PID5BF28,I rarely get enthusiastic about anything.,anhedonia,0.320582,-0.1357415341424281,Detachment
-NEOFFI20,I try to perform all the tasks assigned to me conscientiously.,Conscientiousness,PID5BF29,I have several habits that others find eccentric or strange.,eccentricity,0.407873,-0.182762016240735,Psychoticism
+NEOFFI20,I try to perform all the tasks assigned to me conscientiously.,Conscientiousness,PID5BF29,I have several habits that others find eccentric or strange.,eccentricity,0.407874,-0.182762016240735,Psychoticism
 NEOFFI20,I try to perform all the tasks assigned to me conscientiously.,Conscientiousness,PID5BF30,I've been told that I spend too much time making sure things are exactly in place.,orderliness,0.504172,0.0978116654089036,Anankastia
 NEOFFI20,I try to perform all the tasks assigned to me conscientiously.,Conscientiousness,PID5BF31,"I can’t stand being left alone, even for a few hours.",separation insecurity,0.28071,-0.1039178034938164,NegativeAffect
 NEOFFI20,I try to perform all the tasks assigned to me conscientiously.,Conscientiousness,PID5BF32,I often have to deal with people who are less important than me.,grandiosity,0.329907,-0.1043503573899516,Antagonism
@@ -933,7 +933,7 @@ NEOFFI26,Sometimes I feel completely worthless.,Neuroticism,PID5BF31,"I can’t 
 NEOFFI26,Sometimes I feel completely worthless.,Neuroticism,PID5BF32,I often have to deal with people who are less important than me.,grandiosity,0.424537,0.0132678002116338,Antagonism
 NEOFFI26,Sometimes I feel completely worthless.,Neuroticism,PID5BF33,I am easily distracted.,distractibility,0.230349,0.3288274529148992,Disinhibition
 NEOFFI26,Sometimes I feel completely worthless.,Neuroticism,PID5BF34,I break off relationships if they start to get close.,intimacy avoidance,0.236835,0.1485057750512086,Detachment
-NEOFFI26,Sometimes I feel completely worthless.,Neuroticism,PID5BF35,"Sometimes when I look at a familiar object, it’s somehow like I’m seeing it for the first time.",perceptual dysregulation,0.213149,0.1610800951469023,Psychoticism
+NEOFFI26,Sometimes I feel completely worthless.,Neuroticism,PID5BF35,"Sometimes when I look at a familiar object, it’s somehow like I’m seeing it for the first time.",perceptual dysregulation,0.21315,0.1610800951469023,Psychoticism
 NEOFFI26,Sometimes I feel completely worthless.,Neuroticism,PID5BF36,People complain about my need to have everything all arranged.,orderliness,0.158791,0.0602290758509263,Anankastia
 NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF01,I have much stronger emotional reactions than almost everyone else.,emotional lability,0.282661,0.0694578787254532,NegativeAffect
 NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF02,I’m good at conning people.,manipulativeness,0.182416,-0.0646546663662529,Antagonism
@@ -948,7 +948,7 @@ NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF10,Nothing seem
 NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF11,People have told me that I think about things in a really strange way.,eccentricity,0.304765,-0.1716341611741599,Psychoticism
 NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF12,"Even though it drives other people crazy, I insist on absolute perfection in everything I do.",rigidity,0.399817,-0.168834616651417,Anankastia
 NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF13,I worry a lot about being alone.,separation insecurity,0.584853,0.050084508600037,NegativeAffect
-NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF14,I deserve special treatment.,grandiosity,0.178168,-0.0619202068047731,Antagonism
+NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF14,I deserve special treatment.,grandiosity,0.178169,-0.0619202068047731,Antagonism
 NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.320866,-0.0193101440477726,Disinhibition
 NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF16,I prefer to keep romance out of my life.,intimacy avoidance,0.482248,-0.1743814589684378,Detachment
 NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.138653,-0.1168588974214631,Psychoticism
@@ -964,7 +964,7 @@ NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF26,I’ll stret
 NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF27,"Even though I know better, I can’t stop making rash decisions.",impulsivity,0.158969,-0.0029661191995717,Disinhibition
 NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF28,I rarely get enthusiastic about anything.,anhedonia,0.469867,-0.2096900276580405,Detachment
 NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF29,I have several habits that others find eccentric or strange.,eccentricity,0.379808,-0.1781818432303234,Psychoticism
-NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF30,I've been told that I spend too much time making sure things are exactly in place.,orderliness,0.383569,-0.1066433291918008,Anankastia
+NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF30,I've been told that I spend too much time making sure things are exactly in place.,orderliness,0.383568,-0.1066433291918008,Anankastia
 NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF31,"I can’t stand being left alone, even for a few hours.",separation insecurity,0.53954,0.100769776854864,NegativeAffect
 NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF32,I often have to deal with people who are less important than me.,grandiosity,0.318992,-0.0878126291486832,Antagonism
 NEOFFI27,I usually prefer to do things alone.,Extraversion,PID5BF33,I am easily distracted.,distractibility,0.399192,0.0637075055424584,Disinhibition
@@ -1066,7 +1066,7 @@ NEOFFI30,I waste a lot of time before settling down to work.,Conscientiousness,P
 NEOFFI30,I waste a lot of time before settling down to work.,Conscientiousness,PID5BF21,I often forget to pay my bills.,irresponsibility,0.415654,-0.3490444920226798,Disinhibition
 NEOFFI30,I waste a lot of time before settling down to work.,Conscientiousness,PID5BF22,I don’t like spending time with others.,withdrawal,0.346764,-0.071091244194845,Detachment
 NEOFFI30,I waste a lot of time before settling down to work.,Conscientiousness,PID5BF23,I’ve had some really weird experiences that are very difficult to explain.,unusual beliefs,0.146445,-0.1620418879921601,Psychoticism
-NEOFFI30,I waste a lot of time before settling down to work.,Conscientiousness,PID5BF24,"I keep trying to make things perfect, even when I've gotten them as good as they're likely to get.",rigidity,0.212221,-0.0241935079211078,Anankastia
+NEOFFI30,I waste a lot of time before settling down to work.,Conscientiousness,PID5BF24,"I keep trying to make things perfect, even when I've gotten them as good as they're likely to get.",rigidity,0.21222,-0.0241935079211078,Anankastia
 NEOFFI30,I waste a lot of time before settling down to work.,Conscientiousness,PID5BF25,I worry about almost everything.,anxiousness,0.196395,-0.1885995200913756,NegativeAffect
 NEOFFI30,I waste a lot of time before settling down to work.,Conscientiousness,PID5BF26,I’ll stretch the truth if it’s to my advantage.,deceitfulness,0.14424,-0.2259127597729789,Antagonism
 NEOFFI30,I waste a lot of time before settling down to work.,Conscientiousness,PID5BF27,"Even though I know better, I can’t stop making rash decisions.",impulsivity,0.210019,-0.2944494560455813,Disinhibition
@@ -1089,7 +1089,7 @@ NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF07,I’m always worryi
 NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF08,Sometimes you need to exaggerate to get ahead.,deceitfulness,0.182536,-0.0012156914504654,Antagonism
 NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF09,I feel like I act totally on impulse.,impulsivity,0.381244,0.1588972121705225,Disinhibition
 NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF10,Nothing seems to interest me very much.,anhedonia,0.242669,0.2130275341567643,Detachment
-NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF11,People have told me that I think about things in a really strange way.,eccentricity,0.304652,0.0659381799076202,Psychoticism
+NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF11,People have told me that I think about things in a really strange way.,eccentricity,0.304653,0.0659381799076202,Psychoticism
 NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF12,"Even though it drives other people crazy, I insist on absolute perfection in everything I do.",rigidity,0.281255,0.1326509647602643,Anankastia
 NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF13,I worry a lot about being alone.,separation insecurity,0.557236,0.3021067171265292,NegativeAffect
 NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF14,I deserve special treatment.,grandiosity,0.160745,-0.0006883170792561,Antagonism
@@ -1102,7 +1102,7 @@ NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF20,It is easy for me t
 NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF21,I often forget to pay my bills.,irresponsibility,0.258768,0.1420995003745477,Disinhibition
 NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF22,I don’t like spending time with others.,withdrawal,0.308644,0.0761541437289273,Detachment
 NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF23,I’ve had some really weird experiences that are very difficult to explain.,unusual beliefs,0.335461,0.0451372052130756,Psychoticism
-NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF24,"I keep trying to make things perfect, even when I've gotten them as good as they're likely to get.",rigidity,0.220615,0.0596725748341005,Anankastia
+NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF24,"I keep trying to make things perfect, even when I've gotten them as good as they're likely to get.",rigidity,0.220616,0.0596725748341005,Anankastia
 NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF25,I worry about almost everything.,anxiousness,0.591376,0.5087014892606981,NegativeAffect
 NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF26,I’ll stretch the truth if it’s to my advantage.,deceitfulness,0.090026,0.0027432297929104,Antagonism
 NEOFFI31,I rarely feel fear or anxious.,Neuroticism,PID5BF27,"Even though I know better, I can’t stop making rash decisions.",impulsivity,0.231148,0.1491916723936452,Disinhibition
@@ -1131,7 +1131,7 @@ NEOFFI32,I often feel as if I'm bursting with energy.,Extraversion,PID5BF13,I wo
 NEOFFI32,I often feel as if I'm bursting with energy.,Extraversion,PID5BF14,I deserve special treatment.,grandiosity,0.142217,0.0998979909462595,Antagonism
 NEOFFI32,I often feel as if I'm bursting with energy.,Extraversion,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.297743,0.0302077447698113,Disinhibition
 NEOFFI32,I often feel as if I'm bursting with energy.,Extraversion,PID5BF16,I prefer to keep romance out of my life.,intimacy avoidance,0.155948,-0.0333047318973748,Detachment
-NEOFFI32,I often feel as if I'm bursting with energy.,Extraversion,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.090584,0.1220869378998921,Psychoticism
+NEOFFI32,I often feel as if I'm bursting with energy.,Extraversion,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.090583,0.1220869378998921,Psychoticism
 NEOFFI32,I often feel as if I'm bursting with energy.,Extraversion,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.185602,0.1232107074657514,Anankastia
 NEOFFI32,I often feel as if I'm bursting with energy.,Extraversion,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.436077,-0.0569241631865599,NegativeAffect
 NEOFFI32,I often feel as if I'm bursting with energy.,Extraversion,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.210535,0.0508546743788114,Antagonism
@@ -1172,7 +1172,7 @@ NEOFFI33,I seldom notice the moods or feelings that different environments produ
 NEOFFI33,I seldom notice the moods or feelings that different environments produce.,Openness,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.569745,0.1269298256672914,NegativeAffect
 NEOFFI33,I seldom notice the moods or feelings that different environments produce.,Openness,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.223397,-0.1915907405306759,Antagonism
 NEOFFI33,I seldom notice the moods or feelings that different environments produce.,Openness,PID5BF21,I often forget to pay my bills.,irresponsibility,0.217426,-0.1403691638298562,Disinhibition
-NEOFFI33,I seldom notice the moods or feelings that different environments produce.,Openness,PID5BF22,I don’t like spending time with others.,withdrawal,0.329642,-0.1167735106887153,Detachment
+NEOFFI33,I seldom notice the moods or feelings that different environments produce.,Openness,PID5BF22,I don’t like spending time with others.,withdrawal,0.329643,-0.1167735106887153,Detachment
 NEOFFI33,I seldom notice the moods or feelings that different environments produce.,Openness,PID5BF23,I’ve had some really weird experiences that are very difficult to explain.,unusual beliefs,0.334604,-0.0297020598639427,Psychoticism
 NEOFFI33,I seldom notice the moods or feelings that different environments produce.,Openness,PID5BF24,"I keep trying to make things perfect, even when I've gotten them as good as they're likely to get.",rigidity,0.260415,-0.0439775527223577,Anankastia
 NEOFFI33,I seldom notice the moods or feelings that different environments produce.,Openness,PID5BF25,I worry about almost everything.,anxiousness,0.320855,0.0363202691003004,NegativeAffect
@@ -1220,7 +1220,7 @@ NEOFFI34,Most people I know like me.,Agreeableness,PID5BF30,I've been told that 
 NEOFFI34,Most people I know like me.,Agreeableness,PID5BF31,"I can’t stand being left alone, even for a few hours.",separation insecurity,0.169414,-0.1240110131079836,NegativeAffect
 NEOFFI34,Most people I know like me.,Agreeableness,PID5BF32,I often have to deal with people who are less important than me.,grandiosity,0.282487,0.0022428827052424,Antagonism
 NEOFFI34,Most people I know like me.,Agreeableness,PID5BF33,I am easily distracted.,distractibility,0.225914,-0.0686400388371034,Disinhibition
-NEOFFI34,Most people I know like me.,Agreeableness,PID5BF34,I break off relationships if they start to get close.,intimacy avoidance,0.208467,-0.1501690386036824,Detachment
+NEOFFI34,Most people I know like me.,Agreeableness,PID5BF34,I break off relationships if they start to get close.,intimacy avoidance,0.208468,-0.1501690386036824,Detachment
 NEOFFI34,Most people I know like me.,Agreeableness,PID5BF35,"Sometimes when I look at a familiar object, it’s somehow like I’m seeing it for the first time.",perceptual dysregulation,0.18152,-0.111825085725324,Psychoticism
 NEOFFI34,Most people I know like me.,Agreeableness,PID5BF36,People complain about my need to have everything all arranged.,orderliness,0.192409,-0.068191782541296,Anankastia
 NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF01,I have much stronger emotional reactions than almost everyone else.,emotional lability,0.266003,0.0206312754186343,NegativeAffect
@@ -1239,9 +1239,9 @@ NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF13,I worry 
 NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF14,I deserve special treatment.,grandiosity,0.283837,0.0987845865812187,Antagonism
 NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.241914,-0.1763550876875013,Disinhibition
 NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF16,I prefer to keep romance out of my life.,intimacy avoidance,0.150345,-0.0397087378636476,Detachment
-NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.064796,-0.0644777827121851,Psychoticism
+NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.064797,-0.0644777827121851,Psychoticism
 NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.360646,0.2502103079662635,Anankastia
-NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.155428,-0.0157284370717975,NegativeAffect
+NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.155427,-0.0157284370717975,NegativeAffect
 NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.432147,-0.0261213178494448,Antagonism
 NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF21,I often forget to pay my bills.,irresponsibility,0.241574,-0.1729674417999018,Disinhibition
 NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF22,I don’t like spending time with others.,withdrawal,0.176033,-0.1062281793940844,Detachment
@@ -1252,7 +1252,7 @@ NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF26,I’ll s
 NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF27,"Even though I know better, I can’t stop making rash decisions.",impulsivity,0.308148,-0.2010081992531429,Disinhibition
 NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF28,I rarely get enthusiastic about anything.,anhedonia,0.32489,-0.1866765729818249,Detachment
 NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF29,I have several habits that others find eccentric or strange.,eccentricity,0.238353,-0.107461353966583,Psychoticism
-NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF30,I've been told that I spend too much time making sure things are exactly in place.,orderliness,0.36715,0.0345893574793762,Anankastia
+NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF30,I've been told that I spend too much time making sure things are exactly in place.,orderliness,0.367149,0.0345893574793762,Anankastia
 NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF31,"I can’t stand being left alone, even for a few hours.",separation insecurity,0.179339,-0.066440991230831,NegativeAffect
 NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF32,I often have to deal with people who are less important than me.,grandiosity,0.335563,-0.0432716607985576,Antagonism
 NEOFFI35,I work hard to accomplish my goals.,Conscientiousness,PID5BF33,I am easily distracted.,distractibility,0.380912,-0.240656860789778,Disinhibition
@@ -1273,7 +1273,7 @@ NEOFFI36,I often get angry at the way people treat me.,Neuroticism,PID5BF11,Peop
 NEOFFI36,I often get angry at the way people treat me.,Neuroticism,PID5BF12,"Even though it drives other people crazy, I insist on absolute perfection in everything I do.",rigidity,0.336197,0.2986022526077199,Anankastia
 NEOFFI36,I often get angry at the way people treat me.,Neuroticism,PID5BF13,I worry a lot about being alone.,separation insecurity,0.286473,0.2611574042468446,NegativeAffect
 NEOFFI36,I often get angry at the way people treat me.,Neuroticism,PID5BF14,I deserve special treatment.,grandiosity,0.307269,0.2094342297092202,Antagonism
-NEOFFI36,I often get angry at the way people treat me.,Neuroticism,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.224701,0.2559417177963182,Disinhibition
+NEOFFI36,I often get angry at the way people treat me.,Neuroticism,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.224702,0.2559417177963182,Disinhibition
 NEOFFI36,I often get angry at the way people treat me.,Neuroticism,PID5BF16,I prefer to keep romance out of my life.,intimacy avoidance,0.188843,-0.0484309698759068,Detachment
 NEOFFI36,I often get angry at the way people treat me.,Neuroticism,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.089907,0.1539306654848624,Psychoticism
 NEOFFI36,I often get angry at the way people treat me.,Neuroticism,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.152434,0.1545822465643677,Anankastia
@@ -1304,7 +1304,7 @@ NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF06,"I keep 
 NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF07,I’m always worrying about something.,anxiousness,0.205571,-0.3482438515775194,NegativeAffect
 NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF08,Sometimes you need to exaggerate to get ahead.,deceitfulness,0.171621,-0.1482142769638458,Antagonism
 NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF09,I feel like I act totally on impulse.,impulsivity,0.281837,-0.146054656957512,Disinhibition
-NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF10,Nothing seems to interest me very much.,anhedonia,0.207437,-0.3728379248269836,Detachment
+NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF10,Nothing seems to interest me very much.,anhedonia,0.207438,-0.3728379248269836,Detachment
 NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF11,People have told me that I think about things in a really strange way.,eccentricity,0.260019,-0.2912555115749244,Psychoticism
 NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF12,"Even though it drives other people crazy, I insist on absolute perfection in everything I do.",rigidity,0.333514,-0.0974765304358074,Anankastia
 NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF13,I worry a lot about being alone.,separation insecurity,0.218716,-0.3071519732868331,NegativeAffect
@@ -1312,7 +1312,7 @@ NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF14,I deserv
 NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.208923,-0.198512478400342,Disinhibition
 NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF16,I prefer to keep romance out of my life.,intimacy avoidance,0.254357,-0.2459844739452976,Detachment
 NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.032071,-0.1177737973521805,Psychoticism
-NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.071195,-0.0626102657512416,Anankastia
+NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.071194,-0.0626102657512416,Anankastia
 NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.273881,-0.189045521557109,NegativeAffect
 NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.2838,-0.1162037759435886,Antagonism
 NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF21,I often forget to pay my bills.,irresponsibility,0.139576,-0.0928194064309515,Disinhibition
@@ -1330,7 +1330,7 @@ NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF32,I often 
 NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF33,I am easily distracted.,distractibility,0.282075,-0.1440137482581066,Disinhibition
 NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF34,I break off relationships if they start to get close.,intimacy avoidance,0.082527,-0.1802576784160103,Detachment
 NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF35,"Sometimes when I look at a familiar object, it’s somehow like I’m seeing it for the first time.",perceptual dysregulation,0.115139,-0.1003028746472012,Psychoticism
-NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF36,People complain about my need to have everything all arranged.,orderliness,0.161006,-0.1097634832269229,Anankastia
+NEOFFI37,"I am a cheerful, high-spirited person.",Extraversion,PID5BF36,People complain about my need to have everything all arranged.,orderliness,0.161007,-0.1097634832269229,Anankastia
 NEOFFI38,I believe we should look to our religious authorities for decisions on moral issues.,Openness,PID5BF01,I have much stronger emotional reactions than almost everyone else.,emotional lability,0.033588,-0.0137051806772694,NegativeAffect
 NEOFFI38,I believe we should look to our religious authorities for decisions on moral issues.,Openness,PID5BF02,I’m good at conning people.,manipulativeness,0.098685,0.0572040906442625,Antagonism
 NEOFFI38,I believe we should look to our religious authorities for decisions on moral issues.,Openness,PID5BF03,I’m often pretty careless with my own and others’ things.,irresponsibility,0.12613,-0.0402621234286997,Disinhibition
@@ -1425,7 +1425,7 @@ NEOFFI40,"When I make a commitment, I can always be counted on to follow through
 NEOFFI40,"When I make a commitment, I can always be counted on to follow through.",Conscientiousness,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.32415,-0.1060378672343566,Antagonism
 NEOFFI40,"When I make a commitment, I can always be counted on to follow through.",Conscientiousness,PID5BF21,I often forget to pay my bills.,irresponsibility,0.299263,-0.2949584177740398,Disinhibition
 NEOFFI40,"When I make a commitment, I can always be counted on to follow through.",Conscientiousness,PID5BF22,I don’t like spending time with others.,withdrawal,0.254423,-0.0998094986005073,Detachment
-NEOFFI40,"When I make a commitment, I can always be counted on to follow through.",Conscientiousness,PID5BF23,I’ve had some really weird experiences that are very difficult to explain.,unusual beliefs,0.123296,-0.1655570047092696,Psychoticism
+NEOFFI40,"When I make a commitment, I can always be counted on to follow through.",Conscientiousness,PID5BF23,I’ve had some really weird experiences that are very difficult to explain.,unusual beliefs,0.123297,-0.1655570047092696,Psychoticism
 NEOFFI40,"When I make a commitment, I can always be counted on to follow through.",Conscientiousness,PID5BF24,"I keep trying to make things perfect, even when I've gotten them as good as they're likely to get.",rigidity,0.308335,0.0669685868766274,Anankastia
 NEOFFI40,"When I make a commitment, I can always be counted on to follow through.",Conscientiousness,PID5BF25,I worry about almost everything.,anxiousness,0.130325,-0.0453349899501783,NegativeAffect
 NEOFFI40,"When I make a commitment, I can always be counted on to follow through.",Conscientiousness,PID5BF26,I’ll stretch the truth if it’s to my advantage.,deceitfulness,0.22999,-0.2256100807733503,Antagonism
@@ -1438,7 +1438,7 @@ NEOFFI40,"When I make a commitment, I can always be counted on to follow through
 NEOFFI40,"When I make a commitment, I can always be counted on to follow through.",Conscientiousness,PID5BF33,I am easily distracted.,distractibility,0.215653,-0.1081340178842962,Disinhibition
 NEOFFI40,"When I make a commitment, I can always be counted on to follow through.",Conscientiousness,PID5BF34,I break off relationships if they start to get close.,intimacy avoidance,0.379876,-0.1925643886345367,Detachment
 NEOFFI40,"When I make a commitment, I can always be counted on to follow through.",Conscientiousness,PID5BF35,"Sometimes when I look at a familiar object, it’s somehow like I’m seeing it for the first time.",perceptual dysregulation,0.079335,-0.1194860257068393,Psychoticism
-NEOFFI40,"When I make a commitment, I can always be counted on to follow through.",Conscientiousness,PID5BF36,People complain about my need to have everything all arranged.,orderliness,0.238077,0.1103678634631707,Anankastia
+NEOFFI40,"When I make a commitment, I can always be counted on to follow through.",Conscientiousness,PID5BF36,People complain about my need to have everything all arranged.,orderliness,0.238076,0.1103678634631707,Anankastia
 NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF01,I have much stronger emotional reactions than almost everyone else.,emotional lability,0.329291,0.2639480565273056,NegativeAffect
 NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF02,I’m good at conning people.,manipulativeness,0.162549,-0.0584811522946448,Antagonism
 NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF03,I’m often pretty careless with my own and others’ things.,irresponsibility,0.495801,0.2099842343674418,Disinhibition
@@ -1452,12 +1452,12 @@ NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like givin
 NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF11,People have told me that I think about things in a really strange way.,eccentricity,0.292256,0.1921898926028202,Psychoticism
 NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF12,"Even though it drives other people crazy, I insist on absolute perfection in everything I do.",rigidity,0.324856,0.1563089827985248,Anankastia
 NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF13,I worry a lot about being alone.,separation insecurity,0.345322,0.3396614148993181,NegativeAffect
-NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF14,I deserve special treatment.,grandiosity,0.231131,0.0626325852114934,Antagonism
+NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF14,I deserve special treatment.,grandiosity,0.231132,0.0626325852114934,Antagonism
 NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.390588,0.3320140226681918,Disinhibition
 NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF16,I prefer to keep romance out of my life.,intimacy avoidance,0.33756,0.0685877402627991,Detachment
 NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.114947,0.1585760029353336,Psychoticism
 NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.32134,0.0374960189125577,Anankastia
-NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.41851,0.336589237720143,NegativeAffect
+NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.418511,0.336589237720143,NegativeAffect
 NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.323085,0.0463467843297545,Antagonism
 NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF21,I often forget to pay my bills.,irresponsibility,0.420921,0.162287146081976,Disinhibition
 NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF22,I don’t like spending time with others.,withdrawal,0.341526,0.1960094871920359,Detachment
@@ -1475,7 +1475,7 @@ NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like givin
 NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF34,I break off relationships if they start to get close.,intimacy avoidance,0.3734,0.1299568841791204,Detachment
 NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF35,"Sometimes when I look at a familiar object, it’s somehow like I’m seeing it for the first time.",perceptual dysregulation,0.263127,0.0335588092817286,Psychoticism
 NEOFFI41,"Too often, when things go wrong, I get discouraged and feel like giving up.",Neuroticism,PID5BF36,People complain about my need to have everything all arranged.,orderliness,0.181651,0.0456793022218614,Anankastia
-NEOFFI42,I am not a cheerful optimist.,Extraversion,PID5BF01,I have much stronger emotional reactions than almost everyone else.,emotional lability,0.304192,-0.0975644554868977,NegativeAffect
+NEOFFI42,I am not a cheerful optimist.,Extraversion,PID5BF01,I have much stronger emotional reactions than almost everyone else.,emotional lability,0.304191,-0.0975644554868977,NegativeAffect
 NEOFFI42,I am not a cheerful optimist.,Extraversion,PID5BF02,I’m good at conning people.,manipulativeness,0.246,-0.0517592354113128,Antagonism
 NEOFFI42,I am not a cheerful optimist.,Extraversion,PID5BF03,I’m often pretty careless with my own and others’ things.,irresponsibility,0.263753,-0.1385841544254923,Disinhibition
 NEOFFI42,I am not a cheerful optimist.,Extraversion,PID5BF04,I keep my distance from people.,withdrawal,0.212592,-0.3913011868528677,Detachment
@@ -1508,7 +1508,7 @@ NEOFFI42,I am not a cheerful optimist.,Extraversion,PID5BF30,I've been told that
 NEOFFI42,I am not a cheerful optimist.,Extraversion,PID5BF31,"I can’t stand being left alone, even for a few hours.",separation insecurity,0.219678,-0.136612667665197,NegativeAffect
 NEOFFI42,I am not a cheerful optimist.,Extraversion,PID5BF32,I often have to deal with people who are less important than me.,grandiosity,0.23241,-0.0874343421237296,Antagonism
 NEOFFI42,I am not a cheerful optimist.,Extraversion,PID5BF33,I am easily distracted.,distractibility,0.301164,-0.2003611527248805,Disinhibition
-NEOFFI42,I am not a cheerful optimist.,Extraversion,PID5BF34,I break off relationships if they start to get close.,intimacy avoidance,0.113446,-0.1068745250175479,Detachment
+NEOFFI42,I am not a cheerful optimist.,Extraversion,PID5BF34,I break off relationships if they start to get close.,intimacy avoidance,0.113447,-0.1068745250175479,Detachment
 NEOFFI42,I am not a cheerful optimist.,Extraversion,PID5BF35,"Sometimes when I look at a familiar object, it’s somehow like I’m seeing it for the first time.",perceptual dysregulation,0.07466,-0.0768569615706159,Psychoticism
 NEOFFI42,I am not a cheerful optimist.,Extraversion,PID5BF36,People complain about my need to have everything all arranged.,orderliness,0.199513,-0.1352958822406733,Anankastia
 NEOFFI43,"Sometimes when I am reading poetry or looking at a work of art, I fell a chill or wave of excitement.",Openness,PID5BF01,I have much stronger emotional reactions than almost everyone else.,emotional lability,0.407744,0.1394378210247905,NegativeAffect
@@ -1532,13 +1532,13 @@ NEOFFI43,"Sometimes when I am reading poetry or looking at a work of art, I fell
 NEOFFI43,"Sometimes when I am reading poetry or looking at a work of art, I fell a chill or wave of excitement.",Openness,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.405699,0.1256848259873745,NegativeAffect
 NEOFFI43,"Sometimes when I am reading poetry or looking at a work of art, I fell a chill or wave of excitement.",Openness,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.174325,-0.1169282187911345,Antagonism
 NEOFFI43,"Sometimes when I am reading poetry or looking at a work of art, I fell a chill or wave of excitement.",Openness,PID5BF21,I often forget to pay my bills.,irresponsibility,0.172859,0.0188589849071632,Disinhibition
-NEOFFI43,"Sometimes when I am reading poetry or looking at a work of art, I fell a chill or wave of excitement.",Openness,PID5BF22,I don’t like spending time with others.,withdrawal,0.176144,0.008294815968271,Detachment
+NEOFFI43,"Sometimes when I am reading poetry or looking at a work of art, I fell a chill or wave of excitement.",Openness,PID5BF22,I don’t like spending time with others.,withdrawal,0.176143,0.008294815968271,Detachment
 NEOFFI43,"Sometimes when I am reading poetry or looking at a work of art, I fell a chill or wave of excitement.",Openness,PID5BF23,I’ve had some really weird experiences that are very difficult to explain.,unusual beliefs,0.272983,0.1942755461539649,Psychoticism
 NEOFFI43,"Sometimes when I am reading poetry or looking at a work of art, I fell a chill or wave of excitement.",Openness,PID5BF24,"I keep trying to make things perfect, even when I've gotten them as good as they're likely to get.",rigidity,0.247063,-0.0047855167198671,Anankastia
 NEOFFI43,"Sometimes when I am reading poetry or looking at a work of art, I fell a chill or wave of excitement.",Openness,PID5BF25,I worry about almost everything.,anxiousness,0.268701,0.0268990977555417,NegativeAffect
 NEOFFI43,"Sometimes when I am reading poetry or looking at a work of art, I fell a chill or wave of excitement.",Openness,PID5BF26,I’ll stretch the truth if it’s to my advantage.,deceitfulness,0.115827,-0.0608112896713131,Antagonism
 NEOFFI43,"Sometimes when I am reading poetry or looking at a work of art, I fell a chill or wave of excitement.",Openness,PID5BF27,"Even though I know better, I can’t stop making rash decisions.",impulsivity,0.140705,0.0068345424821214,Disinhibition
-NEOFFI43,"Sometimes when I am reading poetry or looking at a work of art, I fell a chill or wave of excitement.",Openness,PID5BF28,I rarely get enthusiastic about anything.,anhedonia,0.46568,-0.1968707517385819,Detachment
+NEOFFI43,"Sometimes when I am reading poetry or looking at a work of art, I fell a chill or wave of excitement.",Openness,PID5BF28,I rarely get enthusiastic about anything.,anhedonia,0.465679,-0.1968707517385819,Detachment
 NEOFFI43,"Sometimes when I am reading poetry or looking at a work of art, I fell a chill or wave of excitement.",Openness,PID5BF29,I have several habits that others find eccentric or strange.,eccentricity,0.242056,0.1862066163651907,Psychoticism
 NEOFFI43,"Sometimes when I am reading poetry or looking at a work of art, I fell a chill or wave of excitement.",Openness,PID5BF30,I've been told that I spend too much time making sure things are exactly in place.,orderliness,0.230281,-0.0165632389492032,Anankastia
 NEOFFI43,"Sometimes when I am reading poetry or looking at a work of art, I fell a chill or wave of excitement.",Openness,PID5BF31,"I can’t stand being left alone, even for a few hours.",separation insecurity,0.290543,-0.0485188598937994,NegativeAffect
@@ -1812,9 +1812,9 @@ NEOFFI51,I often feel helpless and want someone else to solve my problems.,Neuro
 NEOFFI51,I often feel helpless and want someone else to solve my problems.,Neuroticism,PID5BF11,People have told me that I think about things in a really strange way.,eccentricity,0.23205,0.1324308693338292,Psychoticism
 NEOFFI51,I often feel helpless and want someone else to solve my problems.,Neuroticism,PID5BF12,"Even though it drives other people crazy, I insist on absolute perfection in everything I do.",rigidity,0.31825,0.1527386285959699,Anankastia
 NEOFFI51,I often feel helpless and want someone else to solve my problems.,Neuroticism,PID5BF13,I worry a lot about being alone.,separation insecurity,0.399174,0.3935208735465961,NegativeAffect
-NEOFFI51,I often feel helpless and want someone else to solve my problems.,Neuroticism,PID5BF14,I deserve special treatment.,grandiosity,0.304581,0.126004597366361,Antagonism
+NEOFFI51,I often feel helpless and want someone else to solve my problems.,Neuroticism,PID5BF14,I deserve special treatment.,grandiosity,0.30458,0.126004597366361,Antagonism
 NEOFFI51,I often feel helpless and want someone else to solve my problems.,Neuroticism,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.255726,0.294209989542856,Disinhibition
-NEOFFI51,I often feel helpless and want someone else to solve my problems.,Neuroticism,PID5BF16,I prefer to keep romance out of my life.,intimacy avoidance,0.293876,0.0359808832712975,Detachment
+NEOFFI51,I often feel helpless and want someone else to solve my problems.,Neuroticism,PID5BF16,I prefer to keep romance out of my life.,intimacy avoidance,0.293875,0.0359808832712975,Detachment
 NEOFFI51,I often feel helpless and want someone else to solve my problems.,Neuroticism,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,-0.00373,0.1430665832165644,Psychoticism
 NEOFFI51,I often feel helpless and want someone else to solve my problems.,Neuroticism,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.317338,0.0731314083284206,Anankastia
 NEOFFI51,I often feel helpless and want someone else to solve my problems.,Neuroticism,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.409845,0.4158042743655605,NegativeAffect
@@ -1852,7 +1852,7 @@ NEOFFI52,I am a very active person.,Extraversion,PID5BF14,I deserve special trea
 NEOFFI52,I am a very active person.,Extraversion,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.348238,-0.1583272717214978,Disinhibition
 NEOFFI52,I am a very active person.,Extraversion,PID5BF16,I prefer to keep romance out of my life.,intimacy avoidance,0.184842,-0.1829387919708524,Detachment
 NEOFFI52,I am a very active person.,Extraversion,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.061231,-0.1059542724709301,Psychoticism
-NEOFFI52,I am a very active person.,Extraversion,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.256413,0.039930923633084,Anankastia
+NEOFFI52,I am a very active person.,Extraversion,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.256414,0.039930923633084,Anankastia
 NEOFFI52,I am a very active person.,Extraversion,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.305535,-0.16775843764958,NegativeAffect
 NEOFFI52,I am a very active person.,Extraversion,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.330764,-0.0162289670819545,Antagonism
 NEOFFI52,I am a very active person.,Extraversion,PID5BF21,I often forget to pay my bills.,irresponsibility,0.177076,-0.0734106821785031,Disinhibition
@@ -1959,7 +1959,7 @@ NEOFFI55,I never seem to be able to get organized.,Conscientiousness,PID5BF13,I 
 NEOFFI55,I never seem to be able to get organized.,Conscientiousness,PID5BF14,I deserve special treatment.,grandiosity,0.049105,-0.0177625952625497,Antagonism
 NEOFFI55,I never seem to be able to get organized.,Conscientiousness,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.350786,-0.3307929454361193,Disinhibition
 NEOFFI55,I never seem to be able to get organized.,Conscientiousness,PID5BF16,I prefer to keep romance out of my life.,intimacy avoidance,0.166853,-0.1058746719686673,Detachment
-NEOFFI55,I never seem to be able to get organized.,Conscientiousness,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.289076,-0.2548852236472659,Psychoticism
+NEOFFI55,I never seem to be able to get organized.,Conscientiousness,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.289075,-0.2548852236472659,Psychoticism
 NEOFFI55,I never seem to be able to get organized.,Conscientiousness,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.357091,0.0152198506172889,Anankastia
 NEOFFI55,I never seem to be able to get organized.,Conscientiousness,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.267777,-0.2327687794214986,NegativeAffect
 NEOFFI55,I never seem to be able to get organized.,Conscientiousness,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.213562,-0.0719387899703144,Antagonism
@@ -2013,8 +2013,8 @@ NEOFFI56,At times I have been so ashamed I just wanted to hide.,Neuroticism,PID5
 NEOFFI56,At times I have been so ashamed I just wanted to hide.,Neuroticism,PID5BF32,I often have to deal with people who are less important than me.,grandiosity,0.151384,0.0407911800820387,Antagonism
 NEOFFI56,At times I have been so ashamed I just wanted to hide.,Neuroticism,PID5BF33,I am easily distracted.,distractibility,0.277054,0.1756594019099297,Disinhibition
 NEOFFI56,At times I have been so ashamed I just wanted to hide.,Neuroticism,PID5BF34,I break off relationships if they start to get close.,intimacy avoidance,0.151162,0.1075000905733166,Detachment
-NEOFFI56,At times I have been so ashamed I just wanted to hide.,Neuroticism,PID5BF35,"Sometimes when I look at a familiar object, it’s somehow like I’m seeing it for the first time.",perceptual dysregulation,0.190998,0.1387008696704918,Psychoticism
-NEOFFI56,At times I have been so ashamed I just wanted to hide.,Neuroticism,PID5BF36,People complain about my need to have everything all arranged.,orderliness,0.114132,0.0882676964942481,Anankastia
+NEOFFI56,At times I have been so ashamed I just wanted to hide.,Neuroticism,PID5BF35,"Sometimes when I look at a familiar object, it’s somehow like I’m seeing it for the first time.",perceptual dysregulation,0.190997,0.1387008696704918,Psychoticism
+NEOFFI56,At times I have been so ashamed I just wanted to hide.,Neuroticism,PID5BF36,People complain about my need to have everything all arranged.,orderliness,0.114131,0.0882676964942481,Anankastia
 NEOFFI57,I would rather go my own way than be a leader of others.,Extraversion,PID5BF01,I have much stronger emotional reactions than almost everyone else.,emotional lability,0.273972,-0.1376933046681739,NegativeAffect
 NEOFFI57,I would rather go my own way than be a leader of others.,Extraversion,PID5BF02,I’m good at conning people.,manipulativeness,0.244281,0.1363422491613441,Antagonism
 NEOFFI57,I would rather go my own way than be a leader of others.,Extraversion,PID5BF03,I’m often pretty careless with my own and others’ things.,irresponsibility,0.302313,0.0448258711964641,Disinhibition
@@ -2034,7 +2034,7 @@ NEOFFI57,I would rather go my own way than be a leader of others.,Extraversion,P
 NEOFFI57,I would rather go my own way than be a leader of others.,Extraversion,PID5BF17,"It’s weird, but sometimes ordinary objects seem to be a different shape than usual.",perceptual dysregulation,0.027688,-0.0593221195863564,Psychoticism
 NEOFFI57,I would rather go my own way than be a leader of others.,Extraversion,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.161052,-0.0145424075323319,Anankastia
 NEOFFI57,I would rather go my own way than be a leader of others.,Extraversion,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.090565,-0.1164494711183661,NegativeAffect
-NEOFFI57,I would rather go my own way than be a leader of others.,Extraversion,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.444277,0.089214711456119,Antagonism
+NEOFFI57,I would rather go my own way than be a leader of others.,Extraversion,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.444276,0.089214711456119,Antagonism
 NEOFFI57,I would rather go my own way than be a leader of others.,Extraversion,PID5BF21,I often forget to pay my bills.,irresponsibility,0.091203,0.0285666107592503,Disinhibition
 NEOFFI57,I would rather go my own way than be a leader of others.,Extraversion,PID5BF22,I don’t like spending time with others.,withdrawal,0.359627,-0.2350633447867293,Detachment
 NEOFFI57,I would rather go my own way than be a leader of others.,Extraversion,PID5BF23,I’ve had some really weird experiences that are very difficult to explain.,unusual beliefs,0.078296,-0.0934563849876576,Psychoticism
@@ -2074,7 +2074,7 @@ NEOFFI58,I often enjoy playing with theories or abstract ideas.,Openness,PID5BF2
 NEOFFI58,I often enjoy playing with theories or abstract ideas.,Openness,PID5BF21,I often forget to pay my bills.,irresponsibility,0.228988,0.0702095717449631,Disinhibition
 NEOFFI58,I often enjoy playing with theories or abstract ideas.,Openness,PID5BF22,I don’t like spending time with others.,withdrawal,0.236747,0.0837030505011005,Detachment
 NEOFFI58,I often enjoy playing with theories or abstract ideas.,Openness,PID5BF23,I’ve had some really weird experiences that are very difficult to explain.,unusual beliefs,0.319956,0.1222222277275338,Psychoticism
-NEOFFI58,I often enjoy playing with theories or abstract ideas.,Openness,PID5BF24,"I keep trying to make things perfect, even when I've gotten them as good as they're likely to get.",rigidity,0.258499,0.003849761948914,Anankastia
+NEOFFI58,I often enjoy playing with theories or abstract ideas.,Openness,PID5BF24,"I keep trying to make things perfect, even when I've gotten them as good as they're likely to get.",rigidity,0.2585,0.003849761948914,Anankastia
 NEOFFI58,I often enjoy playing with theories or abstract ideas.,Openness,PID5BF25,I worry about almost everything.,anxiousness,0.152532,-0.0486032897320605,NegativeAffect
 NEOFFI58,I often enjoy playing with theories or abstract ideas.,Openness,PID5BF26,I’ll stretch the truth if it’s to my advantage.,deceitfulness,0.184956,0.034140747357144,Antagonism
 NEOFFI58,I often enjoy playing with theories or abstract ideas.,Openness,PID5BF27,"Even though I know better, I can’t stop making rash decisions.",impulsivity,0.182288,0.0971730302971237,Disinhibition
@@ -2085,7 +2085,7 @@ NEOFFI58,I often enjoy playing with theories or abstract ideas.,Openness,PID5BF3
 NEOFFI58,I often enjoy playing with theories or abstract ideas.,Openness,PID5BF32,I often have to deal with people who are less important than me.,grandiosity,0.182665,-0.0160125322275786,Antagonism
 NEOFFI58,I often enjoy playing with theories or abstract ideas.,Openness,PID5BF33,I am easily distracted.,distractibility,0.315392,0.0115488617177537,Disinhibition
 NEOFFI58,I often enjoy playing with theories or abstract ideas.,Openness,PID5BF34,I break off relationships if they start to get close.,intimacy avoidance,0.130057,0.0076635114521687,Detachment
-NEOFFI58,I often enjoy playing with theories or abstract ideas.,Openness,PID5BF35,"Sometimes when I look at a familiar object, it’s somehow like I’m seeing it for the first time.",perceptual dysregulation,0.276443,0.147456614807196,Psychoticism
+NEOFFI58,I often enjoy playing with theories or abstract ideas.,Openness,PID5BF35,"Sometimes when I look at a familiar object, it’s somehow like I’m seeing it for the first time.",perceptual dysregulation,0.276444,0.147456614807196,Psychoticism
 NEOFFI58,I often enjoy playing with theories or abstract ideas.,Openness,PID5BF36,People complain about my need to have everything all arranged.,orderliness,0.099021,-0.0460534279758503,Anankastia
 NEOFFI59,"If necessary, I am willing to manipulate people to get what I want.",Agreeableness,PID5BF01,I have much stronger emotional reactions than almost everyone else.,emotional lability,0.21315,0.0914392083489618,NegativeAffect
 NEOFFI59,"If necessary, I am willing to manipulate people to get what I want.",Agreeableness,PID5BF02,I’m good at conning people.,manipulativeness,0.30908,-0.5065224201880791,Antagonism
@@ -2122,7 +2122,7 @@ NEOFFI59,"If necessary, I am willing to manipulate people to get what I want.",A
 NEOFFI59,"If necessary, I am willing to manipulate people to get what I want.",Agreeableness,PID5BF33,I am easily distracted.,distractibility,0.171323,-0.1270817577706852,Disinhibition
 NEOFFI59,"If necessary, I am willing to manipulate people to get what I want.",Agreeableness,PID5BF34,I break off relationships if they start to get close.,intimacy avoidance,0.214485,-0.1995463112990287,Detachment
 NEOFFI59,"If necessary, I am willing to manipulate people to get what I want.",Agreeableness,PID5BF35,"Sometimes when I look at a familiar object, it’s somehow like I’m seeing it for the first time.",perceptual dysregulation,0.00605,-0.1423423355930493,Psychoticism
-NEOFFI59,"If necessary, I am willing to manipulate people to get what I want.",Agreeableness,PID5BF36,People complain about my need to have everything all arranged.,orderliness,0.35136,-0.0569151293503626,Anankastia
+NEOFFI59,"If necessary, I am willing to manipulate people to get what I want.",Agreeableness,PID5BF36,People complain about my need to have everything all arranged.,orderliness,0.351361,-0.0569151293503626,Anankastia
 NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF01,I have much stronger emotional reactions than almost everyone else.,emotional lability,0.222064,0.1125546105946299,NegativeAffect
 NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF02,I’m good at conning people.,manipulativeness,0.331974,0.019361788241087,Antagonism
 NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF03,I’m often pretty careless with my own and others’ things.,irresponsibility,0.23821,-0.1771218005130468,Disinhibition
@@ -2134,7 +2134,7 @@ NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF08,
 NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF09,I feel like I act totally on impulse.,impulsivity,0.25975,-0.0653602131743934,Disinhibition
 NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF10,Nothing seems to interest me very much.,anhedonia,0.079864,-0.0712479861441152,Detachment
 NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF11,People have told me that I think about things in a really strange way.,eccentricity,0.104272,-0.0168452952475542,Psychoticism
-NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF12,"Even though it drives other people crazy, I insist on absolute perfection in everything I do.",rigidity,0.408443,0.336144560928985,Anankastia
+NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF12,"Even though it drives other people crazy, I insist on absolute perfection in everything I do.",rigidity,0.408442,0.336144560928985,Anankastia
 NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF13,I worry a lot about being alone.,separation insecurity,0.114933,0.0884129706687063,NegativeAffect
 NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF14,I deserve special treatment.,grandiosity,0.394023,0.0792348919665549,Antagonism
 NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF15,I lose track of conversations because other things catch my attention.,distractibility,0.117921,0.0322748841137583,Disinhibition
@@ -2143,7 +2143,7 @@ NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF17,
 NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF18,"I get stuck on one way of doing things, even when it’s clear it won’t work.",perfectionism,0.119293,0.6059741595735514,Anankastia
 NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF19,"I get emotional easily, often for very little reason.",emotional lability,0.042313,0.1415439490441649,NegativeAffect
 NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF20,It is easy for me to take advantage of others.,manipulativeness,0.243505,-0.0244803648263769,Antagonism
-NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF21,I often forget to pay my bills.,irresponsibility,0.083456,-0.0358414305295806,Disinhibition
+NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF21,I often forget to pay my bills.,irresponsibility,0.083455,-0.0358414305295806,Disinhibition
 NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF22,I don’t like spending time with others.,withdrawal,0.122369,0.1168967400243257,Detachment
 NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF23,I’ve had some really weird experiences that are very difficult to explain.,unusual beliefs,-0.004821,0.0309822202049143,Psychoticism
 NEOFFI60,I strive for excellence in everything I do.,Conscientiousness,PID5BF24,"I keep trying to make things perfect, even when I've gotten them as good as they're likely to get.",rigidity,0.33356,0.289108725915469,Anankastia

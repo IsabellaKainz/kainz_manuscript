@@ -122,6 +122,11 @@ results_modernbertCE_en <- fit_cross_model("cross_encoder_data/en_df_modern_ce_l
 results_modernbert_bi <- fit_bi_model("bi_encoder_data/df_de_ModernBERT_base_biencoder.csv")
 results_modernbert_bi_en <- fit_bi_model("bi_encoder_data/df_en_ModernBERT_base_biencoder.csv")
 
+results_robertaCE <- fit_cross_model("cross_encoder_data/df_roberta_large.csv")
+results_robertatCE_en <- fit_cross_model("cross_encoder_data/en_df_roberta_large.csv")
+results_roberta_bi <- fit_bi_model("bi_encoder_data/df_de_roberta_large_biencoder.csv")
+results_roberta_bi_en <- fit_bi_model("bi_encoder_data/df_en_roberta_large_biencoder.csv")
+
 
 model_stats <- rbind(
   extract_model_info(results_miniLM_L6,      "MiniLM-L6 Cross Encoder with german items"),
@@ -132,7 +137,12 @@ model_stats <- rbind(
   extract_model_info(results_modernbertCE,      "ModernBERT Cross Encoder (large) with german items"),
   extract_model_info(results_modernbertCE_en,      "ModernBERT Cross Encoder (large) with english items"),
   extract_model_info(results_modernbert_bi,      "ModernBERT Bi Encoder with german items"),
-  extract_model_info(results_modernbert_bi_en,      "ModernBERT Bi Encoder with english items")
+  extract_model_info(results_modernbert_bi_en,      "ModernBERT Bi Encoder with english items"),
+  
+  extract_model_info(results_robertaCE,      "Roberta Cross Encoder (large) with german items"),
+  extract_model_info(results_robertatCE_en,      "Roberta Cross Encoder (large) with english items"),
+  extract_model_info(results_roberta_bi,      "Roberta Bi Encoder with german items"),
+  extract_model_info(results_roberta_bi_en,      "Roberta Bi Encoder with english items")
 
 )
 
