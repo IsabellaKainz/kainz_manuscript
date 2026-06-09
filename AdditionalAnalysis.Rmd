@@ -110,7 +110,83 @@ plot_model <- function(path, model, model_name = "Modell") {
 
 ```
 
-```{r results, include=TRUE}
+English vs. German
+```{r crossencoder, include=TRUE, echo=TRUE, results='show'}
+# German datasets
+results_distilroberta_base    <- fit_cross_model("cross_encoder_data/df_distilroberta_base.csv")
+results_electra               <- fit_cross_model("cross_encoder_data/df_electra.csv")
+results_ettinx                <- fit_cross_model("cross_encoder_data/df_ettinx.csv")
+results_miniLM_L6             <- fit_cross_model("cross_encoder_data/df_miniLM_L6_de.csv")
+results_miniLM_L6_v2          <- fit_cross_model("cross_encoder_data/df_MiniLM_L6_v2.csv")
+results_miniLM_L12_de         <- fit_cross_model("cross_encoder_data/df_miniLM_L12_de.csv")
+results_modern_ce_base        <- fit_cross_model("cross_encoder_data/df_modern_ce_base.csv")
+results_modern_ce_large       <- fit_cross_model("cross_encoder_data/df_modern_ce_large.csv")
+results_rerank_multilingual_v3 <- fit_cross_model("cross_encoder_data/df_rerank_multilingual_v3.csv")
+results_roberta_base          <- fit_cross_model("cross_encoder_data/df_roberta_base.csv")
+results_roberta_large         <- fit_cross_model("cross_encoder_data/df_roberta_large.csv")
+results_tinybert_base         <- fit_cross_model("cross_encoder_data/df_tinybert_base.csv")
+
+# English datasets
+results_en_distilroberta_base    <- fit_cross_model("cross_encoder_data/en_df_distilroberta_base.csv")
+results_en_electra               <- fit_cross_model("cross_encoder_data/en_df_electra.csv")
+results_en_ettinx                <- fit_cross_model("cross_encoder_data/en_df_ettinx.csv")
+results_en_miniLM_L6             <- fit_cross_model("cross_encoder_data/en_df_miniLM_L6_de.csv")
+results_en_miniLM_L6_v2          <- fit_cross_model("cross_encoder_data/en_df_MiniLM_L6_v2.csv")
+results_en_miniLM_L12_de         <- fit_cross_model("cross_encoder_data/en_df_miniLM_L12_de.csv")
+results_en_modern_ce_base        <- fit_cross_model("cross_encoder_data/en_df_modern_ce_base.csv")
+results_en_modern_ce_large       <- fit_cross_model("cross_encoder_data/en_df_modern_ce_large.csv")
+results_en_rerank_multilingual_v3 <- fit_cross_model("cross_encoder_data/en_df_rerank_multilingual_v3.csv")
+results_en_roberta_base          <- fit_cross_model("cross_encoder_data/en_df_roberta_base.csv")
+results_en_roberta_large         <- fit_cross_model("cross_encoder_data/en_df_roberta_large.csv")
+results_en_tinybert_base         <- fit_cross_model("cross_encoder_data/en_df_tinybert_base.csv")
+
+
+# Collect model stats
+
+model_stats <- rbind(
+  extract_model_info(results_distilroberta_base,        "DistilRoBERTa Base (DE)"),
+  extract_model_info(results_en_distilroberta_base,     "DistilRoBERTa Base (EN)"),
+
+  extract_model_info(results_electra,                   "Electra (DE)"),
+  extract_model_info(results_en_electra,                "Electra (EN)"),
+
+  extract_model_info(results_ettinx,                    "Ettinx (DE)"),
+  extract_model_info(results_en_ettinx,                 "Ettinx (EN)"),
+
+  extract_model_info(results_miniLM_L6,                 "MiniLM-L6 de (DE)"),
+  extract_model_info(results_en_miniLM_L6,              "MiniLM-L6 de (EN)"),
+
+  extract_model_info(results_miniLM_L6_v2,              "MiniLM-L6 v2 (DE)"),
+  extract_model_info(results_en_miniLM_L6_v2,           "MiniLM-L6 v2 (EN)"),
+
+  extract_model_info(results_miniLM_L12_de,             "MiniLM-L12 de (DE)"),
+  extract_model_info(results_en_miniLM_L12_de,          "MiniLM-L12 de (EN)"),
+
+  extract_model_info(results_modern_ce_base,            "ModernBERT CE Base (DE)"),
+  extract_model_info(results_en_modern_ce_base,         "ModernBERT CE Base (EN)"),
+
+  extract_model_info(results_modern_ce_large,           "ModernBERT CE Large (DE)"),
+  extract_model_info(results_en_modern_ce_large,        "ModernBERT CE Large (EN)"),
+
+  extract_model_info(results_rerank_multilingual_v3,    "Rerank Multilingual v3 (DE)"),
+  extract_model_info(results_en_rerank_multilingual_v3, "Rerank Multilingual v3 (EN)"),
+
+  extract_model_info(results_roberta_base,              "RoBERTa Base (DE)"),
+  extract_model_info(results_en_roberta_base,           "RoBERTa Base (EN)"),
+
+  extract_model_info(results_roberta_large,             "RoBERTa Large (DE)"),
+  extract_model_info(results_en_roberta_large,          "RoBERTa Large (EN)"),
+
+  extract_model_info(results_tinybert_base,             "TinyBERT Base (DE)"),
+  extract_model_info(results_en_tinybert_base,          "TinyBERT Base (EN)")
+)
+
+print(model_stats)
+```
+
+
+Bi-Enocder vs. Cross-Encoder
+```{r biencoder, include=TRUE, echo=TRUE, results='show'}
 
 results_miniLM_L6 <- fit_cross_model("cross_encoder_data/df_miniLM_L6_v2.csv")
 results_miniLM_L6_en <- fit_cross_model("cross_encoder_data/en_df_miniLM_L6_v2.csv")
@@ -123,28 +199,30 @@ results_modernbert_bi <- fit_bi_model("bi_encoder_data/df_de_ModernBERT_base_bie
 results_modernbert_bi_en <- fit_bi_model("bi_encoder_data/df_en_ModernBERT_base_biencoder.csv")
 
 results_robertaCE <- fit_cross_model("cross_encoder_data/df_roberta_large.csv")
-results_robertatCE_en <- fit_cross_model("cross_encoder_data/en_df_roberta_large.csv")
+results_robertaCE_en <- fit_cross_model("cross_encoder_data/en_df_roberta_large.csv")
 results_roberta_bi <- fit_bi_model("bi_encoder_data/df_de_roberta_large_biencoder.csv")
 results_roberta_bi_en <- fit_bi_model("bi_encoder_data/df_en_roberta_large_biencoder.csv")
 
 
 model_stats <- rbind(
-  extract_model_info(results_miniLM_L6,      "MiniLM-L6 Cross Encoder with german items"),
-  extract_model_info(results_miniLM_L6_en,      "MiniLM-L6 Cross Encoder with english items"),
-  extract_model_info(results_miniLM_L6_bi,      "MiniLM-L6 Bi Encoder with german items"),
-  extract_model_info(results_miniLM_L6_bi_en,      "MiniLM-L6 Bi Encoder with english items"),
+  extract_model_info(results_miniLM_L6,      "MiniLM-L6 Cross Encoder (DE)"),
+  extract_model_info(results_miniLM_L6_bi,      "MiniLM-L6 Bi Encoder (DE)"),
+  extract_model_info(results_miniLM_L6_en,      "MiniLM-L6 Cross Encoder (EN)"),
+  extract_model_info(results_miniLM_L6_bi_en,      "MiniLM-L6 Bi Encoder (EN)"),
   
-  extract_model_info(results_modernbertCE,      "ModernBERT Cross Encoder (large) with german items"),
-  extract_model_info(results_modernbertCE_en,      "ModernBERT Cross Encoder (large) with english items"),
-  extract_model_info(results_modernbert_bi,      "ModernBERT Bi Encoder with german items"),
-  extract_model_info(results_modernbert_bi_en,      "ModernBERT Bi Encoder with english items"),
+  extract_model_info(results_modernbertCE,      "ModernBERT Cross Encoder (DE)"),
+    extract_model_info(results_modernbert_bi,      "ModernBERT Bi Encoder (DE)"),
+  extract_model_info(results_modernbertCE_en,      "ModernBERT Cross Encoder (EN)"),
+  extract_model_info(results_modernbert_bi_en,      "ModernBERT Bi Encoder (EN)"),
   
-  extract_model_info(results_robertaCE,      "Roberta Cross Encoder (large) with german items"),
-  extract_model_info(results_robertatCE_en,      "Roberta Cross Encoder (large) with english items"),
-  extract_model_info(results_roberta_bi,      "Roberta Bi Encoder with german items"),
-  extract_model_info(results_roberta_bi_en,      "Roberta Bi Encoder with english items")
+  extract_model_info(results_robertaCE,      "Roberta Cross Encoder (DE)"),
+  extract_model_info(results_roberta_bi,      "Roberta Bi Encoder (DE)"),
+  extract_model_info(results_robertaCE_en,      "Roberta Cross Encoder (EN)"),
+  extract_model_info(results_roberta_bi_en,      "Roberta Bi Encoder (EN)")
 
 )
 
 print(model_stats)
 ```
+
+
