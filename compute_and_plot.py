@@ -232,7 +232,7 @@ y_positions = np.array(y_positions)
 X_MAX_A = 0.40
 
 
-group_label_names = {"STS": "STS-tuned models", "IR": "Information Retrieval (IR)", "Rerank": "Reranker"}
+group_label_names = {"STS": "STS-tuned models", "IR": "Information Retrieval (IR)", "Rerank": "Reranker (IR)"}
 group_order = ["STS", "IR", "Rerank"]
 band_pad = ROW_STEP * 0.6
 for obj in group_order:
@@ -252,8 +252,11 @@ for i, (_, row) in enumerate(table2_ordered.iterrows()):
                 facecolor=color if row.p_en < .05 else 'white',
                 edgecolor=color, linewidth=1.6, zorder=3)
 
-lang_tag = {"EN": "EN-trained", "EN/GER": "EN/GER-trained", "Multi": "multilingual"}
-labels = [f"{r.model}  ({lang_tag[r.train_lang]})" for _, r in table2_ordered.iterrows()]
+lang_tag = {"EN": "EN", "EN/GER": "EN/GER"}
+labels = [
+    f"{r.model}  ({lang_tag[r.train_lang]})" if r.train_lang != "Multi" else r.model
+    for _, r in table2_ordered.iterrows()
+]
 axA.set_yticks(y_positions)
 axA.set_yticklabels(labels, fontsize=10.5)
 axA.set_xlabel(r"McFadden's pseudo-$\mathit{R}^2$", fontsize=11.5)
@@ -354,4 +357,4 @@ axB.legend(handles=leg_elems_b, loc='upper center', bbox_to_anchor=(0.5, -0.22),
            ncol=4, frameon=False, fontsize=9.5)
 
 fig.savefig(os.path.join(OUT_DIR, "figure_apa.png"), dpi=300, bbox_inches='tight', facecolor='white')
-print(f"\nGrafik gespeichert unter: {os.path.join(OUT_DIR, 'figure_apa.png')}")
+print(f"\nGrafik gespeichert unter: {os.path.join(OUT_DIR, 'figure.png')}")
