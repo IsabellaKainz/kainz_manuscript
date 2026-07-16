@@ -11,7 +11,7 @@ from matplotlib.lines import Line2D
 BASE = "."
 CE_DIR = os.path.join(BASE, "cross_encoder_data")
 BE_DIR = os.path.join(BASE, "bi_encoder_data")
-OUT_DIR = os.path.join(BASE, "output")
+OUT_DIR = os.path.join(BASE, "plots")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 
