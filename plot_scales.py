@@ -13,12 +13,12 @@ NEO_TRAIT_DE = {
     "Conscientiousness":  "Gewissenhaftigkeit",
 }
 PID_DOMAIN_DE = {
-    "NegativeAffect":  "Negative Affekt",
-    "Detachment":      "Distanziertheit",
+    "NegativeAffect":  "Negativer Affekt",
+    "Detachment":      "Verschlossenheit",
     "Antagonism":      "Antagonismus",
-    "Disinhibition":   "Enthemmtheit",
+    "Disinhibition":   "Disinhibition",
     "Psychoticism":    "Psychotizismus",
-    "Anankastia":      "Zwanghaftigkeit",
+    "Anankastia":      "Anankasmus",
 }
 NEO_ORDER = ["Neuroticism", "Extraversion", "Openness", "Agreeableness", "Conscientiousness"]
 PID_ORDER = ["NegativeAffect", "Detachment", "Antagonism", "Disinhibition", "Psychoticism", "Anankastia"]
@@ -34,7 +34,7 @@ HIGHLIGHT = {
     "Extraversion":      ("Detachment",     "#2E75B6"),
     "Openness":          (None, None),
     "Agreeableness":     (None, None),
-    "Conscientiousness": ("Disinhibition",  "#C87F0A"),
+    "Conscientiousness": ("Disinhibition", "#F2C94C"),
 }
 
 # kurze Panel-Anmerkung fuer Openness (keine Uebereinstimmung)
@@ -109,11 +109,11 @@ def plot_small_multiples(csv_path, model_name, out_png=None, out_pdf=None):
                markeredgecolor="#777777", markersize=9.5, label=PID_DOMAIN_DE[d])
         for d in PID_ORDER
     ]
-    fig.legend(handles=shape_handles, title="PID-5-Domäne (Form)", loc="lower center",
+    fig.legend(handles=shape_handles, title="PID-5-Skalen", loc="lower center",
                ncol=6, fontsize=10, title_fontsize=10.5, frameon=False,
                bbox_to_anchor=(0.5, -0.16))
 
-    fig.suptitle(f"Ähnlichkeit vs. Korrelation nach NEO-FFI Skalen — {model_name}",
+    fig.suptitle(f"Ähnlichkeit vs. Korrelation je NEO-Trait — {model_name}",
                  fontsize=16.5, fontweight="bold", y=1.08)
 
     plt.tight_layout()
@@ -128,5 +128,5 @@ if __name__ == "__main__":
     plot_small_multiples(
         csv_path="cross_encoder_data/df_modern_ce_large.csv",
         model_name="ModernCE Large",
-        out_png="plots/plot_scales.png",
+        out_png="plots/plot_scales_cons.png",
     )
