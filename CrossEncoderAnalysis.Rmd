@@ -1,6 +1,9 @@
 ---
 title: "MainAnalysis.Rmd"
-output: html_document
+output:
+  word_document:
+    reference_docx: ReportTemplate.dotx
+  html_document: default
 date: "2025-11-15"
 ---
 # Cross Encoder Comparison
@@ -8,87 +11,9 @@ date: "2025-11-15"
 To evaluate whether semantic similarity, as estimated by cross-encoder models, predicts observed item correlations, we fitted quasi-binomial regression models for each cross-encoder. In these models, absolute item correlations were regressed on standardized semantic distance derived from the respective cross-encoder. A negative regression coefficient indicates that items further apart in semantic space tend to exhibit weaker correlations in the observed data.
 
 ```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
 
-library(dplyr)
-
-# model fit function
-fit_model <- function(path) {
-  df <- readr::read_csv(path)
-
-  df_prepped <- df |>
-    dplyr::group_by(neo_trait, pid_domain, .drop = FALSE) |>
-    dplyr::summarize(
-      corr = mean(correlation, na.rm = TRUE),
-      sim  = mean(similarity_crossencoder, na.rm = TRUE),
-      .groups = "drop"
-    ) |>
-    dplyr::mutate(
-      dist = 1 - sim,                   # calculate semantic distance
-      dist_z = as.numeric(scale(dist)), # z-standardization
-      corr_abs = abs(corr) # absolute
-    )
-
-  mod <- glm(corr_abs ~ dist_z, data = df_prepped, family = quasibinomial())
-  return(mod)
-}
-
-# Extract model info function
-extract_model_info <- function(model, name) {
-  coef_table <- summary(model)$coefficients
-  
-  data.frame(
-    model      = name,
-    estimate   = coef_table["dist_z", "Estimate"],
-    std_error  = coef_table["dist_z", "Std. Error"],
-    t_value    = coef_table["dist_z", "t value"],
-    p_value    = coef_table["dist_z", "Pr(>|t|)"],
-    pseudo_r2  = 1 - summary(model)$deviance / summary(model)$null.deviance
-  )
-}
-
-# Plot Function
-plot_model <- function(path, model, model_name = "Modell") {
-  
-  df <- readr::read_csv(path)
-
-  df_prepped <- df |>
-    dplyr::group_by(neo_trait, pid_domain, .drop = FALSE) |>
-    dplyr::summarize(
-      corr = mean(correlation, na.rm = TRUE),
-      sim  = mean(similarity_crossencoder, na.rm = TRUE),
-      .groups = "drop"
-    ) |>
-    dplyr::mutate(
-      dist = 1 - sim,
-      dist_z = as.numeric(scale(dist)),
-      corr_abs = pmin(pmax(abs(corr), 1e-6), 1 - 1e-6),  # wichtig für quasibinomial
-      pred = predict(model, newdata = cur_data(), type = "response")
-    )
-
-  library(ggplot2)
-  library(viridis)
-
-  ggplot(df_prepped, aes(x = dist_z, y = corr_abs)) +
-    geom_point(aes(color = neo_trait, shape = pid_domain), size = 3.5, alpha = 0.8) +
-    geom_line(aes(y = pred), color = "darkgrey", size = 1.1) +
-    geom_smooth(
-      method = "glm",
-      method.args = list(family = "quasibinomial"),
-      se = TRUE,
-      alpha = 0.2,
-      color = "black"
-    ) +
-    scale_color_viridis_d() +
-    labs(
-      title = paste0("Vorhersage durch ", model_name),
-      x = "Semantische Distanz (z-standardisiert)",
-      y = "Absolute Antwort-Korrelation",
-      color = "NEO-Trait",
-      shape = "PID-Trait"
-    ) +
-    theme_classic()
-}
-
+source("utilities.R")
 ```
 
 ```{r results, include=TRUE, echo=TRUE}
@@ -161,66 +86,3 @@ plot_model(
 ```
 
 
-# New statistical analysis
-mean(abs(r))
-```{r setup, include=FALSE}
-
-library(dplyr)
-
-# model fit function 
-fit_model_new <- function(path) {
-  df <- readr::read_csv(path)
-
-  df_prepped <- df |>
-    dplyr::group_by(neo_trait, pid_domain, .drop = FALSE) |>
-    dplyr::summarize(
-      abs_corr = abs(correlation),
-      sim  = mean(similarity_crossencoder, na.rm = TRUE),
-      .groups = "drop"
-    ) |>
-    dplyr::mutate(
-      dist = 1 - sim,                   # calculate semantic distance
-      dist_z = as.numeric(scale(dist)), # z-standardization
-      corr_mean_abs = mean(abs_corr) # mean absolute correlation per group
-    )
-
-  mod <- glm(corr_mean_abs ~ dist_z, data = df_prepped, family = quasibinomial())
-  return(mod)
-}
-
-```
-
-```{r results, include=TRUE, echo=TRUE}
-results_tinybert_new <- fit_model_new("cross_encoder_data/df_tinybert_base.csv")
-results_distilroberta_new <- fit_model_new("cross_encoder_data/df_distilroberta_base.csv")
-results_roberta_base_new <- fit_model_new("cross_encoder_data/df_roberta_base.csv")
-results_roberta_large_new <- fit_model_new("cross_encoder_data/df_roberta_large.csv")
-
-results_modern_ce_base_new <- fit_model_new("cross_encoder_data/df_modern_ce_base.csv")
-results_modern_ce_large_new <- fit_model_new("cross_encoder_data/df_modern_ce_large.csv")
-results_ettinx_new <- fit_model_new("cross_encoder_data/df_ettinx.csv")
-
-results_miniLM_L6_new <- fit_model_new("cross_encoder_data/df_miniLM_L6_v2.csv")
-results_electra_new <- fit_model_new("cross_encoder_data/df_electra.csv")
-results_miniLM_L6_de_new <- fit_model_new("cross_encoder_data/df_miniLM_L6_de.csv")
-results_miniLM_L12_de_new <- fit_model_new("cross_encoder_data/df_miniLM_L12_de.csv")
-results_rerank_new <- fit_model_new("cross_encoder_data/df_rerank_multilingual_v3.csv")
-
-
-model_stats_new <- rbind(
-  extract_model_info(results_tinybert_new,          "TinyBERT"),
-  extract_model_info(results_distilroberta_new,     "DistilRoBERTa"),
-  extract_model_info(results_roberta_base_new,      "RoBERTa Base"),
-  extract_model_info(results_roberta_large_new,     "RoBERTa Large"),
-  extract_model_info(results_modern_ce_base_new,    "ModernCE Base"),
-  extract_model_info(results_modern_ce_large_new,   "ModernCE Large"),
-  extract_model_info(results_ettinx_new,            "Ettin-X"),
-  extract_model_info(results_miniLM_L6_new,         "MiniLM-L6 v2"),
-  extract_model_info(results_electra_new,           "ELECTRA"),
-  extract_model_info(results_miniLM_L6_de_new,      "MiniLM-L6 de"),
-  extract_model_info(results_miniLM_L12_de_new,     "MiniLM-L12 de"),
-  extract_model_info(results_rerank_new,            "Rerank Multilingual v3")
-)
-
-print(model_stats_new)
-```
