@@ -63,6 +63,16 @@ rownames(model_stats) <- NULL
 print(model_stats)
 ```
 
+## Figure 3: Relationship btween semantic distance and correlations
+
+```{r plot modernCE Large}
+plot_model(
+  path = "data/cross_encoder_data/df_modern_ce_large.csv",
+  model = fit_cross_model("data/cross_encoder_data/df_modern_ce_large.csv"),
+  model_name = "ModernCE Large"
+)
+```
+
 ## Export for plotting (Python)
 
 The figure itself (Figure 4) is generated in Python from this table; see
