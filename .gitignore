@@ -13,6 +13,7 @@ data/
 
 .Rproj.user
 .Rhistory
+.DS_Store
 
 # API
 api.py
