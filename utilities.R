@@ -126,7 +126,7 @@ plot_model <- function(path, model, model_name = "Modell") {
     dplyr::mutate(
       dist = 1 - sim,
       dist_z = as.numeric(scale(dist)),
-      corr_abs = pmin(pmax(abs(corr), 1e-6), 1 - 1e-6),  # wichtig für quasibinomial
+      corr_abs = pmin(pmax(abs(corr), 1e-6), 1 - 1e-6), 
       pred = fitted(model)
     )
   
@@ -146,11 +146,11 @@ plot_model <- function(path, model, model_name = "Modell") {
     ) +
     scale_color_viridis_d() +
     labs(
-      title = paste0("Vorhersage durch ", model_name),
-      x = "Semantische Distanz (z-standardisiert)",
-      y = "Absolute Antwort-Korrelation",
+      title = paste0(model_name),
+      x = "Semantic distance",
+      y = "Absolute Correlation",
       color = "NEO-Trait",
-      shape = "PID-Trait"
+      shape = "PID-Domain"
     ) +
     theme_classic()
 }
