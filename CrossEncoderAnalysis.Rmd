@@ -1,88 +1,89 @@
 ---
-title: "MainAnalysis.Rmd"
+title: "CrossEncoderAnalysis"
 output:
   word_document:
     reference_docx: ReportTemplate.dotx
   html_document: default
-date: "2025-11-15"
 ---
-# Cross Encoder Comparison
 
-To evaluate whether semantic similarity, as estimated by cross-encoder models, predicts observed item correlations, we fitted quasi-binomial regression models for each cross-encoder. In these models, absolute item correlations were regressed on standardized semantic distance derived from the respective cross-encoder. A negative regression coefficient indicates that items further apart in semantic space tend to exhibit weaker correlations in the observed data.
+# Cross-Encoder Analysis
+
+To evaluate whether semantic similarity, as estimated by cross-encoder
+models, predicts observed item correlations, we fitted a linear
+mixed-effects model (`nlme::lme`) for each cross-encoder, separately for
+German and English items.
+
+A negative regression coefficient indicates that items further apart in semantic
+space tend to exhibit weaker correlations in the observed data. See
+`utilities.R` (`fit_cross_model`, `extract_model_info`) for the model
+specification.
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE)
 
+library(dplyr)
+library(ggplot2)
 source("utilities.R")
 ```
 
-```{r results, include=TRUE, echo=TRUE}
-results_tinybert <- fit_model("cross_encoder_data/df_tinybert_base.csv")
-results_distilroberta <- fit_model("cross_encoder_data/df_distilroberta_base.csv")
-results_roberta_base <- fit_model("cross_encoder_data/df_roberta_base.csv")
-results_roberta_large <- fit_model("cross_encoder_data/df_roberta_large.csv")
+```{r model-metadata}
 
-results_modern_ce_base <- fit_model("cross_encoder_data/df_modern_ce_base.csv")
-results_modern_ce_large <- fit_model("cross_encoder_data/df_modern_ce_large.csv")
-results_ettinx <- fit_model("cross_encoder_data/df_ettinx.csv")
-
-results_miniLM_L6 <- fit_model("cross_encoder_data/df_miniLM_L6_v2.csv")
-results_electra <- fit_model("cross_encoder_data/df_electra.csv")
-results_miniLM_L6_de <- fit_model("cross_encoder_data/df_miniLM_L6_de.csv")
-results_miniLM_L12_de <- fit_model("cross_encoder_data/df_miniLM_L12_de.csv")
-results_rerank <- fit_model("cross_encoder_data/df_rerank_multilingual_v3.csv")
-
-
-model_stats <- rbind(
-  extract_model_info(results_tinybert,          "TinyBERT"),
-  extract_model_info(results_distilroberta,     "DistilRoBERTa"),
-  extract_model_info(results_roberta_base,      "RoBERTa Base"),
-  extract_model_info(results_roberta_large,     "RoBERTa Large"),
-  extract_model_info(results_modern_ce_base,    "ModernCE Base"),
-  extract_model_info(results_modern_ce_large,   "ModernCE Large"),
-  extract_model_info(results_ettinx,            "Ettin-X"),
-  extract_model_info(results_miniLM_L6,         "MiniLM-L6 v2"),
-  extract_model_info(results_electra,           "ELECTRA"),
-  extract_model_info(results_miniLM_L6_de,      "MiniLM-L6 de"),
-  extract_model_info(results_miniLM_L12_de,     "MiniLM-L12 de"),
-  extract_model_info(results_rerank,            "Rerank Multilingual v3")
+ce_models <- tibble::tribble(
+  ~model,                     ~file,                          ~objective, ~train_lang,
+  "DistilRoBERTa Base",       "df_distilroberta_base.csv",     "STS",      "EN",
+  "Electra",                  "df_electra.csv",                "IR",       "EN",
+  "EttinX",                   "df_ettinx.csv",                 "STS",      "EN",
+  "MiniLM-L6 (de)",           "df_miniLM_L6_de.csv",           "IR",       "EN/GER",
+  "MiniLM-L6 v2",             "df_MiniLM_L6_v2.csv",           "IR",       "EN",
+  "MiniLM-L12 (de)",          "df_miniLM_L12_de.csv",          "IR",       "EN/GER",
+  "ModernBERT CE Base",       "df_modern_ce_base.csv",         "STS",      "EN",
+  "ModernBERT CE Large",      "df_modern_ce_large.csv",        "STS",      "EN",
+  "Rerank Multilingual v3",   "df_rerank_multilingual_v3.csv", "Rerank",   "Multi",
+  "RoBERTa Base",             "df_roberta_base.csv",           "STS",      "EN",
+  "RoBERTa Large",            "df_roberta_large.csv",          "STS",      "EN",
+  "TinyBERT Base",            "df_tinybert_base.csv",          "STS",      "EN"
 )
+```
+
+## Table 2: Mixed-effects regression results (German vs. English items)
+
+```{r fit-models}
+fit_one <- function(model_name, fname) {
+  ger_path <- file.path("data/cross_encoder_data", fname)
+  en_path  <- file.path("data/cross_encoder_data", paste0("en_", fname))
+
+  ger <- extract_model_info(fit_cross_model(ger_path), paste0(model_name, " (DE)"))
+  en  <- extract_model_info(fit_cross_model(en_path),  paste0(model_name, " (EN)"))
+  rbind(ger, en)
+}
+
+model_stats <- do.call(rbind, Map(fit_one, ce_models$model, ce_models$file))
+rownames(model_stats) <- NULL
 
 print(model_stats)
 ```
 
-```{r, echo=TRUE}
-library(ggplot2)
+## Export for plotting (Python)
 
-# reorder(model, estimate) sortiert automatisch nach estimate
-ggplot(model_stats, aes(x = reorder(model, estimate), y = estimate)) +
-  geom_point() +
-  geom_errorbar(aes(ymin = estimate - std_error, ymax = estimate + std_error), width = 0.2) +
-  geom_hline(yintercept = 0, linetype = "dashed") +
-  coord_flip() +
-  labs(
-    title = "Effekt der semantischen Distanz auf Absolute Korrelation",
-    x = "Modell",
-    y = "Estimate (logit scale)"
+The figure itself (Figure 4) is generated in Python from this table; see
+`plot_crossencoder_comparison_en_de.py`. This chunk just writes the model
+results, in wide form (German/English side by side), to `data/table2_mixedmodel.csv`.
+
+```{r export-csv}
+export_wide <- model_stats |>
+  mutate(
+    lang  = ifelse(grepl("\\(DE\\)$", model), "GER", "EN"),
+    model = gsub(" \\((DE|EN)\\)$", "", model)
+  ) |>
+  left_join(ce_models |> select(model, objective, train_lang), by = "model") |>
+  rename(beta = estimate, se = std_error, t = t_value, p = p_value, r2 = pseudo_r2) |>
+  select(model, objective, train_lang, lang, beta, se, t, p, r2) |>
+  tidyr::pivot_wider(
+    names_from = lang,
+    values_from = c(beta, se, t, p, r2),
+    names_glue = "{.value}_{tolower(lang)}"
   )
+
+dir.create("data", showWarnings = FALSE)
+write.csv(export_wide, "data/table2_mixedmodel.csv", row.names = FALSE)
 ```
-
-```{r plot modernCE Large, include=TRUE, echo=TRUE}
-
-plot_model(
-  path = "cross_encoder_data/df_modern_ce_large.csv",
-  model = results_modern_ce_large,
-  model_name = "ModernCE Large"
-)
-```
-
-```{r plot miniLM, include=TRUE, echo=TRUE}
-
-plot_model(
-  path = "cross_encoder_data/df_miniLM_L6_v2.csv",
-  model = results_miniLM_L6,
-  model_name = "MiniLM-L6 v2"
-)
-```
-
-

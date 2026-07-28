@@ -8,8 +8,8 @@ venv/
 __pypackages__/
 __pycache__/
 
-test.Rmd
-datasets/
+# data
+data/
 
 .Rproj.user
 .Rhistory
